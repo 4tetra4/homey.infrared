@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no" />
+    <style>
+      html {
+        -webkit-text-size-adjust: 100%;
+        touch-action: pan-y;
+        overflow-y: auto;
+      }
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+      }
+      #irMoreView {
+        box-sizing: border-box;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #1c1c1e;
+        touch-action: pan-y;
+      }
+      #irMoreView * {
+        box-sizing: border-box;
+      }
+      #irMoreView .intro {
+        margin: 0 4px 12px;
+        color: #6b6b70;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      #irMoreView .card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 18px;
+        margin: 12px 0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irMoreView .card:active {
+        background: #faf0f2;
+      }
+      #irMoreView .card strong {
+        display: block;
+        font-size: 17px;
+        margin-bottom: 6px;
+        color: #1c1c1e;
+      }
+      #irMoreView .card span {
+        color: #6b6b70;
+        font-size: 14px;
+        line-height: 1.4;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="irMoreView">
+      <p class="intro" id="moreIntro"></p>
+      <div class="card" id="moreAddCard">
+        <strong id="moreAddTitle">Add another command</strong>
+        <span id="moreAddHint"></span>
+      </div>
+      <div class="card" id="moreFinishCard">
+        <strong id="moreFinishTitle">Finish</strong>
+        <span id="moreFinishHint"></span>
+      </div>
+    </div>
+    <script type="application/javascript">
+      (function () {
+        var started = false;
+        var attempts = 0;
+
+        function start(api) {
+          if (started) {
+            return;
+          }
+          started = true;
+
+          preventZoom();
+
+          function text(key, fallback) {
+            try {
+              return api.__(key) || fallback;
+            } catch (error) {
+              return fallback;
+            }
+          }
+
+          function request(event, data, success, failure) {
+            var finished = false;
+            function complete(error, result) {
+              if (finished) {
+                return;
+              }
+              finished = true;
+              if (error) {
+                failure(error);
+              } else {
+                success(result);
+              }
+            }
+            try {
+              var result = api.emit(event, data, complete);
+              if (result && typeof result.then === 'function') {
+                result.then(function (value) {
+                  complete(null, value);
+                }, complete);
+              }
+            } catch (error) {
+              complete(error);
+            }
+          }
+
+          document.getElementById('moreIntro').textContent = text('pair.more_subtitle', 'You can add more buttons to this remote');
+          document.getElementById('moreAddTitle').textContent = text('pair.more_add', 'Add another command');
+          document.getElementById('moreAddHint').textContent = text('pair.more_add_hint', '');
+          document.getElementById('moreFinishTitle').textContent = text('pair.more_finish', 'Finish');
+          document.getElementById('moreFinishHint').textContent = text('pair.more_finish_hint', '');
+
+          if (api.setTitle) {
+            api.setTitle(text('pair.more_title', 'Add another command'));
+          }
+
+          function choose(add) {
+            request('set_more', add, function (next) {
+              try {
+                api.showView(next || 'onoff');
+              } catch (error) {
+                api.alert(String(error));
+              }
+            }, function (error) {
+              api.alert((error && error.message) || String(error));
+            });
+          }
+
+          document.getElementById('moreAddCard').onclick = function () {
+            choose(true);
+          };
+
+          document.getElementById('moreFinishCard').onclick = function () {
+            choose(false);
+          };
+        }
+
+        function preventZoom() {
+          if (window.irNoZoomReady) {
+            return;
+          }
+          window.irNoZoomReady = true;
+          function block(event) {
+            if (event.preventDefault) {
+              event.preventDefault();
+            }
+          }
+          document.addEventListener('gesturestart', block, false);
+          document.addEventListener('gesturechange', block, false);
+          document.addEventListener('gestureend', block, false);
+          var options = false;
+          try {
+            var probe = Object.defineProperty({}, 'passive', {
+              get: function () {
+                options = { passive: false };
+                return false;
+              }
+            });
+            var noop = function () {};
+            window.addEventListener('irzoomprobe', noop, probe);
+            window.removeEventListener('irzoomprobe', noop, probe);
+          } catch (error) {
+            options = false;
+          }
+          document.addEventListener('touchmove', function (event) {
+            if (event.touches && event.touches.length > 1) {
+              block(event);
+            }
+          }, options);
+        }
+
+        function boot() {
+          if (typeof Homey !== 'undefined' && Homey) {
+            start(Homey);
+            return;
+          }
+          attempts += 1;
+          if (attempts < 100) {
+            setTimeout(boot, 50);
+          }
+        }
+
+        boot();
+      }());
+    </script>
+  </body>
+</html>

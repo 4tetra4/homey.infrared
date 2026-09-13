@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no" />
+    <style>
+      html {
+        -webkit-text-size-adjust: 100%;
+        touch-action: pan-y;
+        overflow-y: auto;
+      }
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+      }
+      #irConfirmView {
+        box-sizing: border-box;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #1c1c1e;
+        touch-action: pan-y;
+      }
+      #irConfirmView * {
+        box-sizing: border-box;
+      }
+      #irConfirmView .intro {
+        margin: 0 4px 12px;
+        color: #6b6b70;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      #irConfirmView .panel {
+        background: #fff;
+        border-radius: 14px;
+        padding: 16px;
+        margin: 0 0 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+      #irConfirmView.flashOk .panel {
+        animation: irConfirmFlashOk 0.55s ease-out;
+      }
+      #irConfirmView.flashToggle .panel {
+        animation: irConfirmFlashToggle 0.55s ease-out;
+      }
+      #irConfirmView.flashBad .panel {
+        animation: irConfirmFlashBad 0.55s ease-out;
+      }
+      @keyframes irConfirmFlashOk {
+        0% {
+          background-color: #A0E8AA;
+        }
+        45% {
+          background-color: #A0E8AA;
+        }
+        100% {
+          background-color: #ffffff;
+        }
+      }
+      @keyframes irConfirmFlashToggle {
+        0% {
+          background-color: #2d6a4f;
+        }
+        45% {
+          background-color: #2d6a4f;
+        }
+        100% {
+          background-color: #ffffff;
+        }
+      }
+      @keyframes irConfirmFlashBad {
+        0% {
+          background-color: #ef9aa4;
+        }
+        45% {
+          background-color: #ef9aa4;
+        }
+        100% {
+          background-color: #ffffff;
+        }
+      }
+      #irConfirmView .panel label {
+        display: block;
+        font-size: 13px;
+        color: #6b6b70;
+        margin-bottom: 8px;
+      }
+      #irConfirmView .mono {
+        font-family: monospace;
+        font-size: 12px;
+        line-height: 1.6;
+        color: #1c1c1e;
+        word-break: break-all;
+      }
+      #irConfirmView #confirmStateBox.wait {
+        background: #fff8ec;
+      }
+      #irConfirmView #confirmStateBox.ok {
+        background: #A0E8AA;
+      }
+      #irConfirmView #confirmStateBox.no {
+        background: #fdecee;
+      }
+      #irConfirmView #confirmStateBox.info {
+        background: #eef2ff;
+      }
+      #irConfirmView #confirmStateTitle {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1c1c1e;
+      }
+      #irConfirmView #confirmStateHint {
+        font-size: 13px;
+        color: #55555a;
+        line-height: 1.4;
+        margin-top: 6px;
+      }
+      #irConfirmView #confirmLastLine {
+        margin-top: 10px;
+        font-size: 13px;
+        color: #55555a;
+        line-height: 1.4;
+        word-break: break-all;
+        display: none;
+      }
+      #irConfirmView button {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        padding: 13px;
+        border: 0;
+        border-radius: 12px;
+        font-size: 16px;
+        font-family: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irConfirmView #confirmListenBtn {
+        background: #b4182d;
+        color: #fff;
+      }
+      #irConfirmView #confirmListenBtn:disabled {
+        background: #d9c2c6;
+        cursor: default;
+      }
+      #irConfirmView #confirmSendBtn {
+        background: #1c1c1e;
+        color: #fff;
+      }
+      #irConfirmView #confirmNextBtn {
+        background: #e8e8ed;
+        color: #1c1c1e;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="irConfirmView">
+      <p class="intro" id="confirmIntro"></p>
+      <div class="panel">
+        <label id="confirmRecordLabel"></label>
+        <div class="mono" id="confirmRecordBox"></div>
+      </div>
+      <div class="panel" id="confirmStateBox">
+        <div id="confirmStateTitle"></div>
+        <div id="confirmStateHint"></div>
+        <div id="confirmLastLine"></div>
+      </div>
+      <button id="confirmListenBtn" type="button">Listen again</button>
+      <button id="confirmSendBtn" type="button">Send test</button>
+      <button id="confirmNextBtn" type="button">Continue</button>
+    </div>
+    <script type="application/javascript">
+      (function () {
+        var started = false;
+        var attempts = 0;
+
+        function start(api) {
+          if (started) {
+            return;
+          }
+          started = true;
+
+          preventZoom();
+
+          var view = document.getElementById('irConfirmView');
+          var stateBox = document.getElementById('confirmStateBox');
+          var stateTitle = document.getElementById('confirmStateTitle');
+          var stateHint = document.getElementById('confirmStateHint');
+          var lastLine = document.getElementById('confirmLastLine');
+          var recordBox = document.getElementById('confirmRecordBox');
+          var listenBtn = document.getElementById('confirmListenBtn');
+          var sendBtn = document.getElementById('confirmSendBtn');
+          var nextBtn = document.getElementById('confirmNextBtn');
+          var listening = false;
+          var record = null;
+
+          function text(key, fallback) {
+            try {
+              return api.__(key) || fallback;
+            } catch (error) {
+              return fallback;
+            }
+          }
+
+          function request(event, data, success, failure) {
+            var finished = false;
+            function complete(error, result) {
+              if (finished) {
+                return;
+              }
+              finished = true;
+              if (error) {
+                failure(error);
+              } else {
+                success(result);
+              }
+            }
+            try {
+              var result = api.emit(event, data, complete);
+              if (result && typeof result.then === 'function') {
+                result.then(function (value) {
+                  complete(null, value);
+                }, complete);
+              }
+            } catch (error) {
+              complete(error);
+            }
+          }
+
+          function protocolName(protocol) {
+            return text('pair.protocol_' + protocol, protocol ? protocol.toUpperCase() : 'Unknown');
+          }
+
+          function appendLine(value) {
+            if (!value) {
+              return;
+            }
+            var line = document.createElement('div');
+            line.textContent = value;
+            recordBox.appendChild(line);
+          }
+
+          function renderRecord(data) {
+            recordBox.innerHTML = '';
+            if (!data) {
+              return;
+            }
+            appendLine(protocolName(data.protocol) + ' (' + data.protocol + ')');
+            appendLine(data.detail);
+            appendLine(data.payload);
+            appendLine(data.pronto);
+          }
+
+          function setState(kind, titleKey, titleFallback, hintKey, hintFallback) {
+            stateBox.className = kind ? 'panel ' + kind : 'panel';
+            stateTitle.textContent = text(titleKey, titleFallback);
+            stateHint.textContent = text(hintKey, hintFallback);
+          }
+
+          function flash(kind) {
+            var flashClass = kind === 'bad' ? 'flashBad' : (kind === 'toggle' ? 'flashToggle' : 'flashOk');
+            view.className = '';
+            void view.offsetWidth;
+            view.className = flashClass;
+          }
+
+          document.getElementById('confirmIntro').textContent = text('pair.confirm_subtitle', 'This page shows whether Homey receives the specified IR signal');
+          document.getElementById('confirmRecordLabel').textContent = text('pair.confirm_record_label', 'Stored signal');
+          listenBtn.textContent = text('pair.confirm_listen', 'Listen again');
+          sendBtn.textContent = text('pair.confirm_send', 'Send test');
+          nextBtn.textContent = text('pair.confirm_next', 'Continue');
+
+          if (api.setTitle) {
+            api.setTitle(text('pair.confirm_title', 'Confirm reception'));
+          }
+
+          api.on('watch_progress', function (data) {
+            flash(data.matched ? (data.toggleVariant ? 'toggle' : 'ok') : 'bad');
+            var name = protocolName(data.protocol);
+            var toggleText = data.toggle === 0 || data.toggle === 1 ? ' ' + text('pair.confirm_toggle', 'toggle') + ' ' + data.toggle : '';
+            lastLine.style.display = 'block';
+            lastLine.textContent = text('pair.confirm_last_label', 'Last received') + ': ' + name + ' (' + data.protocol + ') ' +
+              (data.detail ? data.detail + ' ' : '') + data.payload + toggleText +
+              (data.matched ? ' ' + text('pair.confirm_match', 'matches the stored signal') : ' ' + text('pair.confirm_no_match', 'does not match the stored signal'));
+          });
+
+          function startWatch() {
+            if (listening || !record) {
+              return;
+            }
+            listening = true;
+            lastLine.style.display = 'none';
+            setState('wait', 'pair.confirm_listening', 'Listening', 'pair.confirm_listen_hint', 'Press the remote button toward Homey.');
+            request('watch', null, function (result) {
+              listening = false;
+              if (result && result.matched) {
+                setState('ok', 'pair.confirm_received', 'Signal received', 'pair.confirm_received_hint', '');
+              } else {
+                setState('no', 'pair.confirm_not_received', 'Not received', 'pair.confirm_not_received_hint', '');
+              }
+            }, function (error) {
+              listening = false;
+              api.alert((error && error.message) || String(error));
+            });
+          }
+
+          listenBtn.onclick = startWatch;
+
+          sendBtn.onclick = function () {
+            request('send_test', { mode: 'hold' }, function () {
+              setState('info', 'pair.confirm_sent', 'Sent', 'pair.confirm_sent_hint', '');
+            }, function (error) {
+              api.alert((error && error.message) || String(error));
+            });
+          };
+
+          nextBtn.onclick = function () {
+            request('confirm_done', null, function (next) {
+              try {
+                api.showView(next || 'icon');
+              } catch (error) {
+                api.alert(String(error));
+              }
+            }, function (error) {
+              api.alert((error && error.message) || String(error));
+            });
+          };
+
+          request('get_record', null, function (data) {
+            record = data;
+            renderRecord(data);
+            if (!data || !data.rxSupported) {
+              listenBtn.disabled = true;
+              setState('info', 'pair.confirm_send_only', 'Send only', 'pair.confirm_send_only_hint', '');
+              return;
+            }
+            startWatch();
+          }, function (error) {
+            api.alert((error && error.message) || String(error));
+          });
+        }
+
+        function preventZoom() {
+          if (window.irNoZoomReady) {
+            return;
+          }
+          window.irNoZoomReady = true;
+          function block(event) {
+            if (event.preventDefault) {
+              event.preventDefault();
+            }
+          }
+          document.addEventListener('gesturestart', block, false);
+          document.addEventListener('gesturechange', block, false);
+          document.addEventListener('gestureend', block, false);
+          var options = false;
+          try {
+            var probe = Object.defineProperty({}, 'passive', {
+              get: function () {
+                options = { passive: false };
+                return false;
+              }
+            });
+            var noop = function () {};
+            window.addEventListener('irzoomprobe', noop, probe);
+            window.removeEventListener('irzoomprobe', noop, probe);
+          } catch (error) {
+            options = false;
+          }
+          document.addEventListener('touchmove', function (event) {
+            if (event.touches && event.touches.length > 1) {
+              block(event);
+            }
+          }, options);
+        }
+
+        function boot() {
+          if (typeof Homey !== 'undefined' && Homey) {
+            start(Homey);
+            return;
+          }
+          attempts += 1;
+          if (attempts < 100) {
+            setTimeout(boot, 50);
+          }
+        }
+
+        boot();
+      }());
+    </script>
+  </body>
+</html>

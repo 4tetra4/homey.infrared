@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no" />
+    <style>
+      html {
+        -webkit-text-size-adjust: 100%;
+        touch-action: pan-y;
+        overflow-y: auto;
+      }
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+      }
+      #irEditView {
+        box-sizing: border-box;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #1c1c1e;
+        touch-action: pan-y;
+      }
+      #irEditView * {
+        box-sizing: border-box;
+      }
+      #irEditView .intro {
+        margin: 0 4px 12px;
+        color: #6b6b70;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      #irEditView .panel {
+        background: #fff;
+        border-radius: 14px;
+        padding: 16px;
+        margin: 12px 0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+      #irEditView .dev {
+        background: #fff;
+        border-radius: 14px;
+        margin: 12px 0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+      }
+      #irEditView .devHead {
+        display: flex;
+        align-items: center;
+        padding: 12px 14px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irEditView .devHead:active {
+        background: #faf0f2;
+      }
+      #irEditView .devIcon {
+        flex: 0 0 auto;
+        width: 30px;
+        height: 30px;
+        margin-right: 12px;
+        object-fit: contain;
+      }
+      #irEditView .devIcon.empty {
+        display: none;
+      }
+      #irEditView .devName {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: #1c1c1e;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #irEditView .chev {
+        flex: 0 0 auto;
+        margin-left: 10px;
+        width: 9px;
+        height: 9px;
+        border-right: 2px solid #a0a0a5;
+        border-bottom: 2px solid #a0a0a5;
+        transform: rotate(45deg);
+        transition: transform 0.15s ease;
+      }
+      #irEditView .dev.open .chev,
+      #irEditView .cmd.open .chev {
+        transform: rotate(225deg);
+      }
+      #irEditView .devBody,
+      #irEditView .cmdBody {
+        display: none;
+        padding: 2px 14px 14px;
+        border-top: 1px solid #f0f0f3;
+      }
+      #irEditView .dev.open .devBody,
+      #irEditView .cmd.open .cmdBody,
+      #irEditView .cmdBody.plain {
+        display: block;
+      }
+      #irEditView .cmdBody.plain {
+        border-top: 0;
+        padding: 0;
+      }
+      #irEditView .cmdList {
+        margin-top: 4px;
+      }
+      #irEditView .cmd {
+        background: #f9f9fb;
+        border-radius: 12px;
+        margin: 8px 0;
+        overflow: hidden;
+      }
+      #irEditView .cmdHead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irEditView .cmdHead:active {
+        background: #faf0f2;
+      }
+      #irEditView .cmdName {
+        min-width: 0;
+        font-size: 15px;
+        font-weight: 600;
+        color: #1c1c1e;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #irEditView .cmdBody {
+        background: #fff;
+      }
+      #irEditView label {
+        display: block;
+        font-size: 13px;
+        color: #6b6b70;
+        margin: 12px 0 6px;
+      }
+      #irEditView textarea,
+      #irEditView input[type='number'],
+      #irEditView input[type='text'],
+      #irEditView select {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #d8d8dc;
+        background: #fff;
+        color: #1c1c1e;
+        font-size: 14px;
+        font-family: inherit;
+      }
+      #irEditView textarea {
+        min-height: 64px;
+        font-family: monospace;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      #irEditView .field {
+        margin-top: 12px;
+      }
+      #irEditView .fieldLabel {
+        display: block;
+        font-size: 13px;
+        color: #6b6b70;
+        margin-bottom: 4px;
+      }
+      #irEditView .fieldValue {
+        display: block;
+        font-size: 14px;
+        color: #1c1c1e;
+        word-break: break-word;
+      }
+      #irEditView .iconPick {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        margin: 0;
+        padding: 10px 12px;
+        border: 1px dashed #c9c9cf;
+        border-radius: 12px;
+        background: #f9f9fb;
+        color: #1c1c1e;
+        font-size: 14px;
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irEditView .iconPick:active {
+        background: #fdeef0;
+      }
+      #irEditView .iconPick img {
+        width: 26px;
+        height: 26px;
+        margin-right: 10px;
+        object-fit: contain;
+      }
+      #irEditView .iconPick .pickLabel {
+        flex: 1 1 auto;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #irEditView .row2 {
+        display: flex;
+        gap: 10px;
+        align-items: flex-end;
+      }
+      #irEditView .row2 > div {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      #irEditView .hint {
+        color: #6b6b70;
+        font-size: 12px;
+        margin-top: 6px;
+        line-height: 1.4;
+      }
+      #irEditView .waveWrap {
+        background: #f9f9fb;
+        border-radius: 12px;
+        padding: 8px;
+      }
+      #irEditView .wave {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      #irEditView .infoGrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 4px 12px;
+        font-size: 12px;
+        color: #55555a;
+        line-height: 1.5;
+      }
+      #irEditView .infoGrid span {
+        color: #8e8e93;
+      }
+      #irEditView .infoDetail {
+        grid-column: 1 / -1;
+        margin-top: 4px;
+        color: #6b6b70;
+        word-break: break-word;
+      }
+      #irEditView button {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        padding: 13px;
+        border: 0;
+        border-radius: 12px;
+        font-size: 16px;
+        font-family: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irEditView .saveBtn {
+        background: #B4182D;
+        color: #fff;
+      }
+      #irEditView .sendBtn {
+        background: #1c1c1e;
+        color: #fff;
+      }
+      #irEditView .saveBtn.busy,
+      #irEditView .sendBtn.busy {
+        opacity: 0.7;
+      }
+      #irEditView .saveBtn.ok,
+      #irEditView .sendBtn.ok {
+        background: #1c7c39;
+        color: #fff;
+      }
+      #irEditView .saveBtn.no,
+      #irEditView .sendBtn.no {
+        background: #fdecee;
+        color: #b4182d;
+      }
+      #irEditView #editExportBtn {
+        background: #1c1c1e;
+        color: #fff;
+      }
+      #irEditView #editImportBtn {
+        background: #e8e8ed;
+        color: #1c1c1e;
+      }
+      #irEditView #editImportFile,
+      #irEditView #iconFile {
+        display: none;
+      }
+      #irEditView #editTransferStatus {
+        margin-top: 10px;
+      }
+      #irEditView #editTransferStatus.ok {
+        color: #1c7c39;
+      }
+      #irEditView #editTransferStatus.no {
+        color: #b4182d;
+      }
+      #irEditView #iconSheet {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        align-items: flex-end;
+        background: rgba(0, 0, 0, 0.4);
+        padding: 12px;
+        overflow-y: auto;
+        z-index: 10;
+      }
+      #irEditView .sheet {
+        width: 100%;
+        max-height: 100%;
+        overflow-y: auto;
+        background: #fff;
+        border-radius: 16px;
+        padding: 16px;
+      }
+      #irEditView .sheetHead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      #irEditView .sheetHead button {
+        width: auto;
+        margin: 0;
+        padding: 8px 14px;
+        font-size: 14px;
+        background: #e8e8ed;
+        color: #1c1c1e;
+      }
+      #irEditView .sheetStatus {
+        margin: 0 0 10px;
+        color: #b4182d;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      #irEditView .iconGrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+        gap: 8px;
+      }
+      #irEditView .tile {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        border-radius: 14px;
+        background: #f2f2f5;
+        border: 2px solid transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irEditView .tile:active {
+        transform: scale(0.94);
+      }
+      #irEditView .tile img {
+        width: 55%;
+        height: 55%;
+        object-fit: contain;
+        opacity: 0.75;
+      }
+      #irEditView .tile.selected {
+        background: #fdeef0;
+        border-color: #B4182D;
+      }
+      #irEditView .tile.selected img {
+        opacity: 1;
+      }
+      #irEditView .tile.text {
+        font-size: 11px;
+        font-weight: 600;
+        color: #6b6b70;
+        text-align: center;
+      }
+      #irEditView .tile.upload {
+        border: 2px dashed #c9c9cf;
+        background: #fff;
+        color: #8e8e93;
+        font-size: 24px;
+        font-weight: 300;
+      }
+      #irEditView .tile.upload.selected {
+        border-color: #B4182D;
+        color: #B4182D;
+        background: #fdeef0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="irEditView">
+      <p class="intro" id="editIntro"></p>
+      <div id="editDevices"></div>
+      <div class="panel" id="editTransferPanel">
+        <div class="section" id="editTransferSection"></div>
+        <p class="hint" id="editTransferHint"></p>
+        <button id="editExportBtn" type="button"></button>
+        <button id="editImportBtn" type="button"></button>
+        <input type="file" id="editImportFile" accept=".csv,text/csv" />
+        <div class="hint" id="editTransferStatus" style="display: none;"></div>
+      </div>
+      <div id="iconSheet">
+        <div class="sheet">
+          <div class="sheetHead">
+            <span id="iconSheetTitle"></span>
+            <button id="iconSheetClose" type="button"></button>
+          </div>
+          <p class="sheetStatus" id="iconSheetStatus" style="display: none;"></p>
+          <div class="iconGrid" id="iconGrid"></div>
+        </div>
+      </div>
+      <input type="file" id="iconFile" accept=".svg,image/svg+xml" />
+    </div>
+    <script type="application/javascript">
+      (function () {
+        var started = false;
+        var attempts = 0;
+
+        function start(api) {
+          if (started) {
+            return;
+          }
+          started = true;
+
+          preventZoom();
+
+          var fallbackIconIds = ['icon', 'power', 'home', 'OK', 'TV', 'aux2', 'menu', 'return', 'play', 'stop', 'pause', 'rec', 'fastbackward', 'fastforward', 'skip', 'plus', 'minus', 'mute', 'left', 'right', 'up', 'down', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+          var standardPrefix = '/drivers/ir_signal/assets/remote_icons/';
+          var assetsPrefix = '/drivers/ir_signal/assets/';
+          var userdataPrefix = '/userdata/';
+          var view = document.getElementById('irEditView');
+          var devicesEl = document.getElementById('editDevices');
+          var transferStatus = document.getElementById('editTransferStatus');
+          var importFile = document.getElementById('editImportFile');
+          var iconSheet = document.getElementById('iconSheet');
+          var iconGrid = document.getElementById('iconGrid');
+          var iconFile = document.getElementById('iconFile');
+          var iconSheetStatus = document.getElementById('iconSheetStatus');
+          var devices = [];
+          var standardIcons = [];
+          var iconChoices = {};
+          var openDevices = {};
+          var openButtons = {};
+          var iconTarget = null;
+          var dirty = false;
+          var sheetStatusTimer = null;
+
+          function text(key, fallback) {
+            try {
+              return api.__(key) || fallback;
+            } catch (error) {
+              return fallback;
+            }
+          }
+
+          function request(event, data, success, failure) {
+            var finished = false;
+            function complete(error, result) {
+              if (finished) {
+                return;
+              }
+              finished = true;
+              if (error) {
+                failure(error);
+              } else {
+                success(result);
+              }
+            }
+            try {
+              var result = api.emit(event, data, complete);
+              if (result && typeof result.then === 'function') {
+                result.then(function (value) {
+                  complete(null, value);
+                }, complete);
+              }
+            } catch (error) {
+              complete(error);
+            }
+          }
+
+          function buttonState(button, kind, message) {
+            if (!button) {
+              return;
+            }
+            if (button._revertTimer) {
+              clearTimeout(button._revertTimer);
+              button._revertTimer = null;
+            }
+            button.className = button._baseClass + (kind ? ' ' + kind : '');
+            button.textContent = message;
+            button.disabled = kind === 'busy';
+          }
+
+          function revertButtonSoon(button, delay) {
+            if (!button) {
+              return;
+            }
+            button._revertTimer = setTimeout(function () {
+              button._revertTimer = null;
+              button.className = button._baseClass;
+              button.textContent = button._baseLabel;
+              button.disabled = false;
+              button.removeAttribute('title');
+            }, delay || 1800);
+          }
+
+          function showSheetStatus(message) {
+            iconSheetStatus.textContent = message;
+            iconSheetStatus.style.display = message ? 'block' : 'none';
+            if (sheetStatusTimer) {
+              clearTimeout(sheetStatusTimer);
+              sheetStatusTimer = null;
+            }
+            if (message) {
+              sheetStatusTimer = setTimeout(function () {
+                sheetStatusTimer = null;
+                iconSheetStatus.style.display = 'none';
+              }, 3000);
+            }
+          }
+
+          function setTransfer(kind, message) {
+            transferStatus.className = kind ? 'hint ' + kind : 'hint';
+            transferStatus.textContent = message || '';
+            transferStatus.style.display = message ? 'block' : 'none';
+          }
+
+          function el(tag, className) {
+            var node = document.createElement(tag);
+            if (className) {
+              node.className = className;
+            }
+            return node;
+          }
+
+          function labelEl(key, fallback) {
+            var node = el('label');
+            node.textContent = text(key, fallback);
+            return node;
+          }
+
+          function groupKey(deviceId, kind, buttonId) {
+            return deviceId + '|' + kind + '|' + (buttonId || '');
+          }
+
+          function standardPath(iconId) {
+            return standardPrefix + iconId + '.svg';
+          }
+
+          function assetPath(path) {
+            var value = String(path || '');
+            if (value.indexOf(assetsPrefix) === 0) {
+              return '..' + value.slice('/drivers/ir_signal'.length);
+            }
+            return value;
+          }
+
+          function iconLabel(iconId) {
+            for (var i = 0; i < standardIcons.length; i += 1) {
+              if (standardIcons[i].id === iconId) {
+                return standardIcons[i].label || iconId;
+              }
+            }
+            return iconId;
+          }
+
+          function iconIdOf(path) {
+            var value = String(path || '');
+            if (value.indexOf(standardPrefix) !== 0) {
+              return '';
+            }
+            var iconId = value.slice(standardPrefix.length).replace(/\.svg$/i, '');
+            for (var i = 0; i < standardIcons.length; i += 1) {
+              if (standardIcons[i].id === iconId) {
+                return iconId;
+              }
+            }
+            return '';
+          }
+
+          function iconSource(value) {
+            var raw = String(value || '');
+            if (!raw) {
+              return '';
+            }
+            if (raw.charAt(0) === '<') {
+              return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(raw);
+            }
+            if (raw.indexOf(userdataPrefix) === 0) {
+              return '../../../userdata/' + raw.slice(userdataPrefix.length);
+            }
+            return assetPath(raw);
+          }
+
+          function previewSource(choice, storedIcon) {
+            if (choice) {
+              if (choice.mode === 'svg') {
+                return iconSource(choice.svg);
+              }
+              if (choice.mode === 'path') {
+                return iconSource(choice.path);
+              }
+              return '';
+            }
+            return iconSource(storedIcon);
+          }
+
+          function paintPick(button, key, storedIcon) {
+            var choice = iconChoices[key] || null;
+            var source = previewSource(choice, storedIcon);
+            var image = button.querySelector('img');
+            var caption = button.querySelector('.pickLabel');
+            image.onerror = function () {
+              image.removeAttribute('src');
+              image.style.display = 'none';
+            };
+            if (source) {
+              image.src = source;
+              image.style.display = 'block';
+            } else {
+              image.removeAttribute('src');
+              image.style.display = 'none';
+            }
+            var mode = choice ? choice.mode : (storedIcon ? 'path' : 'none');
+            var iconId = choice
+              ? (choice.mode === 'path' ? iconIdOf(choice.path) : '')
+              : iconIdOf(storedIcon);
+            if (mode === 'none') {
+              caption.textContent = text('repair.icon_none', 'None');
+            } else if (iconId) {
+              caption.textContent = iconLabel(iconId);
+            } else {
+              caption.textContent = text('repair.icon_custom', 'Custom icon');
+            }
+          }
+
+          function protocolLabel(protocol) {
+            return text('pair.protocol_' + (protocol || 'unknown'), protocol || 'unknown') + ' (' + (protocol || 'unknown') + ')';
+          }
+
+          function timingStats(timings) {
+            var pulses = [];
+            var gaps = [];
+            for (var i = 0; i < timings.length; i += 1) {
+              if (i % 2 === 0) {
+                pulses.push(timings[i]);
+              } else {
+                gaps.push(timings[i]);
+              }
+            }
+            function minimum(values) {
+              return values.length ? Math.min.apply(Math, values) : 0;
+            }
+            function maximum(values) {
+              return values.length ? Math.max.apply(Math, values) : 0;
+            }
+            return {
+              pulses: pulses.length,
+              gaps: gaps.length,
+              minPulse: minimum(pulses),
+              maxPulse: maximum(pulses),
+              minGap: minimum(gaps),
+              maxGap: maximum(gaps)
+            };
+          }
+
+          function waveformSvg(timings) {
+            if (!timings || !timings.length) {
+              return '';
+            }
+            var total = 0;
+            for (var i = 0; i < timings.length; i += 1) {
+              total += Number(timings[i]) || 0;
+            }
+            if (!total) {
+              return '';
+            }
+            var width = 680;
+            var height = 140;
+            var left = 10;
+            var right = 10;
+            var top = 12;
+            var bottom = 28;
+            var low = height - bottom;
+            var plotWidth = width - left - right;
+            var path = 'M ' + left + ' ' + low + ' L ' + left + ' ' + top;
+            var x = left;
+            for (var j = 0; j < timings.length; j += 1) {
+              var level = j % 2 === 0 ? top : low;
+              x += (Number(timings[j]) || 0) / total * plotWidth;
+              path += ' L ' + x.toFixed(2) + ' ' + level;
+              if (j < timings.length - 1) {
+                path += ' L ' + x.toFixed(2) + ' ' + ((j + 1) % 2 === 0 ? top : low);
+              }
+            }
+            path += ' L ' + x.toFixed(2) + ' ' + low + ' Z';
+            return '<svg class="wave" viewBox="0 0 ' + width + ' ' + height + '" xmlns="http://www.w3.org/2000/svg"><path d="' + path + '" fill="#B4182D"></path><line x1="' + left + '" y1="' + low + '" x2="' + (width - right) + '" y2="' + low + '" stroke="#d8d8dc"></line><text x="' + left + '" y="' + (height - 8) + '" font-size="11" fill="#6b6b70">0</text><text x="' + (width - right) + '" y="' + (height - 8) + '" font-size="11" fill="#6b6b70" text-anchor="end">' + (total / 1000).toFixed(1) + ' ms</text></svg>';
+          }
+
+          function infoGrid(button) {
+            var stats = timingStats(button.timings || []);
+            var grid = el('div', 'infoGrid');
+            function cell(label, value) {
+              var item = el('div');
+              var key = el('span');
+              key.textContent = label + ': ';
+              item.appendChild(key);
+              item.appendChild(document.createTextNode(value));
+              return item;
+            }
+            function toggleValue() {
+              if (!button.toggleable) {
+                return '-';
+              }
+              var primary = button.toggleDescriptor ? button.toggleDescriptor.primary : null;
+              return primary === 0 || primary === 1 ? String(primary) : '-';
+            }
+            grid.appendChild(cell(text('repair.info_carrier', 'Carrier'), (button.carrier || 0) + ' Hz'));
+            grid.appendChild(cell(text('repair.info_bits', 'Bits'), String((button.payload || '').length)));
+            grid.appendChild(cell(text('repair.info_pulses', 'Pulses'), String(stats.pulses)));
+            grid.appendChild(cell(text('repair.info_gaps', 'Gaps'), String(stats.gaps)));
+            grid.appendChild(cell(text('repair.info_repetitions', 'Repetitions'), String(button.repetitions === undefined ? 10 : button.repetitions)));
+            grid.appendChild(cell(text('repair.info_toggle', 'Toggle'), toggleValue()));
+            if (button.detail) {
+              var detail = el('div', 'infoDetail');
+              detail.textContent = button.detail;
+              grid.appendChild(detail);
+            }
+            return grid;
+          }
+
+          function iconPickButton(deviceId, kind, buttonId, storedIcon) {
+            var key = groupKey(deviceId, kind, buttonId);
+            var button = el('button', 'iconPick');
+            button.type = 'button';
+            button.setAttribute('data-icon-key', key);
+            button.appendChild(el('img'));
+            button.appendChild(el('span', 'pickLabel'));
+            paintPick(button, key, storedIcon);
+            button.onclick = function () {
+              openIconSheet(key, storedIcon);
+            };
+            return button;
+          }
+
+          function selectField(labelText, className, buttons, selectedId) {
+            var wrap = el('div');
+            var label = el('label');
+            label.textContent = labelText;
+            wrap.appendChild(label);
+            var select = el('select', className);
+            select.onchange = function () {
+              dirty = true;
+            };
+            var none = el('option');
+            none.value = '';
+            none.textContent = text('repair.onoff_notset', 'Not set');
+            select.appendChild(none);
+            (buttons || []).forEach(function (item) {
+              var option = el('option');
+              option.value = item.id;
+              option.textContent = item.name || text('repair.command', 'Command');
+              if (item.id === selectedId) {
+                option.selected = true;
+              }
+              select.appendChild(option);
+            });
+            wrap.appendChild(select);
+            return wrap;
+          }
+
+          function buttonFields(dev, button, plain, nameEl) {
+            var body = el('div', 'cmdBody');
+            body.setAttribute('data-button-body', button.id);
+            if (plain) {
+              body.className = 'cmdBody plain';
+            } else {
+              body.appendChild(labelEl('repair.name_label', 'Name'));
+              var nameInput = el('input', 'bName');
+              nameInput.type = 'text';
+              nameInput.value = button.name || '';
+              nameInput.oninput = function () {
+                dirty = true;
+                if (nameEl) {
+                  nameEl.textContent = nameInput.value || text('repair.command', 'Command');
+                }
+              };
+              body.appendChild(nameInput);
+              body.appendChild(labelEl('repair.icon_label', 'Icon'));
+              body.appendChild(iconPickButton(dev.id, 'button', button.id, button.icon || ''));
+            }
+
+            var field = el('div', 'field');
+            var fieldLabel = el('span', 'fieldLabel');
+            fieldLabel.textContent = text('repair.protocol_label', 'Protocol');
+            var fieldValue = el('span', 'fieldValue');
+            fieldValue.textContent = protocolLabel(button.protocol);
+            field.appendChild(fieldLabel);
+            field.appendChild(fieldValue);
+            body.appendChild(field);
+
+            body.appendChild(labelEl('repair.pronto_label', 'Pronto Hex'));
+            var pronto = el('textarea', 'bPronto');
+            pronto.spellcheck = false;
+            pronto.value = button.pronto || '';
+            pronto.oninput = function () {
+              dirty = true;
+            };
+            body.appendChild(pronto);
+
+            body.appendChild(labelEl('repair.diagram_label', 'Signal diagram'));
+            var wave = el('div', 'waveWrap');
+            wave.innerHTML = waveformSvg(button.timings || []);
+            body.appendChild(wave);
+
+            body.appendChild(labelEl('repair.info_section', 'Carrier frequency and other information'));
+            body.appendChild(infoGrid(button));
+
+            var send = el('button', 'sendBtn');
+            send.type = 'button';
+            send._baseClass = 'sendBtn';
+            send._baseLabel = text('repair.send', 'Send test');
+            send.textContent = send._baseLabel;
+            send.onclick = function () {
+              sendTest(dev.id, button.id, send);
+            };
+            body.appendChild(send);
+            return body;
+          }
+
+          function buttonCard(dev, button) {
+            var card = el('div', 'cmd');
+            card.setAttribute('data-button', button.id);
+            var head = el('div', 'cmdHead');
+            var nameEl = el('span', 'cmdName');
+            nameEl.textContent = button.name || text('repair.command', 'Command');
+            head.appendChild(nameEl);
+            head.appendChild(el('span', 'chev'));
+            card.appendChild(head);
+            card.appendChild(buttonFields(dev, button, false, nameEl));
+            if (openButtons[button.id]) {
+              card.className = 'cmd open';
+            }
+            head.onclick = function () {
+              var open = card.className.indexOf('open') === -1;
+              card.className = open ? 'cmd open' : 'cmd';
+              openButtons[button.id] = open;
+            };
+            return card;
+          }
+
+          function deviceCard(dev) {
+            var isMulti = Boolean(dev.isMulti);
+            var card = el('div', 'dev');
+            card.setAttribute('data-device', dev.id);
+            var head = el('div', 'devHead');
+            var thumb = el('img', 'devIcon');
+            if (dev.remoteIcon) {
+              thumb.src = assetPath(dev.remoteIcon);
+            } else {
+              thumb.className = 'devIcon empty';
+            }
+            head.appendChild(thumb);
+            var nameEl = el('span', 'devName');
+            nameEl.textContent = dev.name || text('repair.command', 'Command');
+            head.appendChild(nameEl);
+            head.appendChild(el('span', 'chev'));
+            card.appendChild(head);
+
+            var body = el('div', 'devBody');
+            body.appendChild(labelEl('repair.name_label', 'Name'));
+            var nameInput = el('input', 'dName');
+            nameInput.type = 'text';
+            nameInput.value = dev.name || '';
+            nameInput.oninput = function () {
+              dirty = true;
+              nameEl.textContent = nameInput.value || text('repair.command', 'Command');
+            };
+            body.appendChild(nameInput);
+
+            if (isMulti) {
+              var row = el('div', 'row2');
+              row.appendChild(selectField(text('repair.onoff_on', 'Turn on'), 'dOn', dev.buttons || [], dev.onCommandId));
+              row.appendChild(selectField(text('repair.onoff_off', 'Turn off'), 'dOff', dev.buttons || [], dev.offCommandId));
+              body.appendChild(row);
+              var list = el('div', 'cmdList');
+              (dev.buttons || []).forEach(function (button) {
+                list.appendChild(buttonCard(dev, button));
+              });
+              body.appendChild(list);
+            } else {
+              var single = (dev.buttons || [])[0];
+              if (single) {
+                body.appendChild(buttonFields(dev, single, true, null));
+              }
+            }
+
+            var save = el('button', 'saveBtn');
+            save.type = 'button';
+            save._baseClass = 'saveBtn';
+            save._baseLabel = text('repair.save', 'Save');
+            save.textContent = save._baseLabel;
+            save.onclick = function () {
+              saveDevice(dev.id, save);
+            };
+            body.appendChild(save);
+            card.appendChild(body);
+            if (openDevices[dev.id]) {
+              card.className = 'dev open';
+            }
+            head.onclick = function () {
+              var open = card.className.indexOf('open') === -1;
+              card.className = open ? 'dev open' : 'dev';
+              openDevices[dev.id] = open;
+            };
+            return card;
+          }
+
+          function render() {
+            devicesEl.innerHTML = '';
+            if (!devices.length) {
+              var empty = el('p', 'hint');
+              empty.textContent = text('repair.no_devices', 'No IR devices were found');
+              devicesEl.appendChild(empty);
+              return;
+            }
+            for (var i = 0; i < devices.length; i += 1) {
+              devicesEl.appendChild(deviceCard(devices[i]));
+            }
+          }
+
+          function deviceById(deviceId) {
+            for (var i = 0; i < devices.length; i += 1) {
+              if (devices[i].id === deviceId) {
+                return devices[i];
+              }
+            }
+            return null;
+          }
+
+          function applyIconChoice(item, choice) {
+            if (!choice) {
+              return;
+            }
+            if (choice.mode === 'path') {
+              item.icon = choice.path;
+            } else if (choice.mode === 'svg') {
+              item.icon = choice.svg;
+            } else {
+              item.clearIcon = true;
+            }
+          }
+
+          function collectDevice(deviceId) {
+            var card = devicesEl.querySelector('[data-device="' + deviceId + '"]');
+            var dev = deviceById(deviceId);
+            if (!card || !dev) {
+              return null;
+            }
+            var isMulti = Boolean(dev.isMulti);
+            var name = card.querySelector('.dName').value;
+            var payload = {
+              id: deviceId,
+              name: name,
+              keepRemoteIcon: true,
+              buttons: []
+            };
+            if (isMulti) {
+              payload.hasOnOff = true;
+              payload.onCommandId = card.querySelector('.dOn').value || null;
+              payload.offCommandId = card.querySelector('.dOff').value || null;
+            }
+            var bodies = card.querySelectorAll('[data-button-body]');
+            for (var i = 0; i < bodies.length; i += 1) {
+              var body = bodies[i];
+              var buttonId = body.getAttribute('data-button-body');
+              var original = (dev.buttons || []).filter(function (item) {
+                return item.id === buttonId;
+              })[0] || {};
+              var pronto = body.querySelector('.bPronto').value;
+              var item = {
+                id: buttonId,
+                name: isMulti ? body.querySelector('.bName').value : name,
+                pronto: pronto,
+                toggleDescriptor: original.pronto === pronto ? (original.toggleDescriptor || null) : null
+              };
+              applyIconChoice(item, iconChoices[groupKey(deviceId, 'button', buttonId)]);
+              payload.buttons.push(item);
+            }
+            return payload;
+          }
+
+          function saveDevice(deviceId, button) {
+            var payload = collectDevice(deviceId);
+            if (!payload) {
+              return;
+            }
+            buttonState(button, 'busy', text('repair.saving', 'Saving'));
+            request('save_device', payload, function (result) {
+              if (result) {
+                for (var i = 0; i < devices.length; i += 1) {
+                  if (devices[i].id === deviceId) {
+                    devices[i] = result;
+                  }
+                }
+              }
+              Object.keys(iconChoices).forEach(function (key) {
+                if (key.indexOf(deviceId + '|') === 0) {
+                  delete iconChoices[key];
+                }
+              });
+              openDevices[deviceId] = true;
+              dirty = false;
+              var oldCard = devicesEl.querySelector('[data-device="' + deviceId + '"]');
+              var updated = deviceById(deviceId);
+              if (oldCard && oldCard.parentNode && updated) {
+                oldCard.parentNode.replaceChild(deviceCard(updated), oldCard);
+              } else {
+                render();
+              }
+              var newCard = devicesEl.querySelector('[data-device="' + deviceId + '"]');
+              var savedButton = newCard ? newCard.querySelector('.saveBtn') : button;
+              buttonState(savedButton, 'ok', text('repair.saved', 'Signals saved.'));
+              revertButtonSoon(savedButton);
+            }, function (error) {
+              var card = devicesEl.querySelector('[data-device="' + deviceId + '"]');
+              var failedButton = card ? card.querySelector('.saveBtn') : button;
+              buttonState(failedButton, 'no', text('repair.save_failed', 'Save failed'));
+              if (failedButton) {
+                failedButton.title = (error && error.message) || String(error);
+              }
+              revertButtonSoon(failedButton, 3000);
+            });
+          }
+
+          function sendTest(deviceId, buttonId, button) {
+            buttonState(button, 'busy', text('repair.sending', 'Sending'));
+            request('send_test', { deviceId: deviceId, buttonId: buttonId }, function () {
+              buttonState(button, 'ok', text('repair.sent', 'Test transmission sent.'));
+              revertButtonSoon(button);
+            }, function (error) {
+              buttonState(button, 'no', text('repair.send_failed', 'Send failed'));
+              if (button) {
+                button.title = (error && error.message) || String(error);
+              }
+              revertButtonSoon(button, 3000);
+            });
+          }
+
+          function buildIconGrid() {
+            iconGrid.innerHTML = '';
+            for (var i = 0; i < standardIcons.length; i += 1) {
+              (function (item) {
+                var tile = el('div', 'tile');
+                tile.setAttribute('data-icon', item.id);
+                tile.title = item.label || item.id;
+                var image = el('img');
+                image.src = item.svg
+                  ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(item.svg)
+                  : '../assets/remote_icons/' + item.id + '.svg';
+                image.alt = item.label || item.id;
+                tile.appendChild(image);
+                tile.onclick = function () {
+                  pickIcon({ mode: 'path', path: standardPath(item.id) });
+                };
+                iconGrid.appendChild(tile);
+              }(standardIcons[i]));
+            }
+            var none = el('div', 'tile text');
+            none.setAttribute('data-icon', '__none__');
+            none.textContent = text('repair.icon_none', 'None');
+            none.onclick = function () {
+              pickIcon({ mode: 'none' });
+            };
+            iconGrid.appendChild(none);
+            var upload = el('div', 'tile upload');
+            upload.setAttribute('data-icon', '__upload__');
+            upload.textContent = '+';
+            upload.title = text('repair.icon_upload', 'Upload an SVG');
+            upload.onclick = function () {
+              iconFile.click();
+            };
+            iconGrid.appendChild(upload);
+          }
+
+          function updateSheetSelection() {
+            var choice = iconTarget ? iconChoices[iconTarget.key] : null;
+            var mode = choice ? choice.mode : (iconTarget && iconTarget.storedIcon ? 'path' : 'none');
+            var iconId = choice
+              ? (choice.mode === 'path' ? iconIdOf(choice.path) : '')
+              : iconIdOf(iconTarget ? iconTarget.storedIcon : '');
+            var wanted = '';
+            if (mode === 'none') {
+              wanted = '__none__';
+            } else if (mode === 'svg') {
+              wanted = '__upload__';
+            } else if (iconId) {
+              wanted = iconId;
+            }
+            var tiles = iconGrid.querySelectorAll('.tile');
+            for (var i = 0; i < tiles.length; i += 1) {
+              var tile = tiles[i];
+              var id = tile.getAttribute('data-icon');
+              var isUpload = tile.className.indexOf('upload') !== -1;
+              var isNone = id === '__none__';
+              var selected = id === wanted;
+              tile.className = isUpload ? 'tile upload' : (isNone ? 'tile text' : 'tile');
+              if (selected) {
+                tile.className = tile.className + ' selected';
+              }
+            }
+          }
+
+          function openIconSheet(key, storedIcon) {
+            iconTarget = { key: key, storedIcon: storedIcon || '' };
+            updateSheetSelection();
+            iconSheet.style.display = 'flex';
+          }
+
+          function closeIconSheet() {
+            iconTarget = null;
+            iconSheet.style.display = 'none';
+          }
+
+          function pickIcon(choice) {
+            if (!iconTarget) {
+              return;
+            }
+            var target = iconTarget;
+            iconChoices[target.key] = choice;
+            dirty = true;
+            var button = view.querySelector('[data-icon-key="' + target.key + '"]');
+            if (button) {
+              paintPick(button, target.key, target.storedIcon);
+            }
+            closeIconSheet();
+          }
+
+          function refresh() {
+            request('get_all', null, function (result) {
+              devices = (result && result.devices) || [];
+              dirty = false;
+              render();
+            }, function (error) {
+              devicesEl.innerHTML = '';
+              var message = el('p', 'hint');
+              message.textContent = text('repair.load_failed', 'Loading failed') + ': ' + ((error && error.message) || String(error));
+              devicesEl.appendChild(message);
+            });
+          }
+
+          function openCloudUrl(url) {
+            if (typeof api.openURL === 'function') {
+              try {
+                api.openURL(url);
+                return true;
+              } catch (error) {
+                return false;
+              }
+            }
+            if (typeof window.open === 'function') {
+              try {
+                window.open(url, '_blank');
+                return true;
+              } catch (error) {
+                return false;
+              }
+            }
+            return false;
+          }
+
+          function blobDownload(name, content) {
+            if (typeof Blob !== 'function' || !window.URL || !window.URL.createObjectURL) {
+              return false;
+            }
+            var url = window.URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
+            var link = document.createElement('a');
+            link.href = url;
+            link.download = name;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(function () {
+              window.URL.revokeObjectURL(url);
+            }, 10000);
+            return true;
+          }
+
+          function createDevice(descriptor) {
+            return new Promise(function (resolve) {
+              var settled = false;
+              function finish(error) {
+                if (settled) {
+                  return;
+                }
+                settled = true;
+                resolve(error || null);
+              }
+              if (typeof api.createDevice !== 'function') {
+                finish(new Error('not supported'));
+                return;
+              }
+              setTimeout(function () {
+                finish(null);
+              }, 15000);
+              try {
+                var result = api.createDevice(descriptor, function (error) {
+                  finish(error);
+                });
+                if (result && typeof result.then === 'function') {
+                  result.then(function () {
+                    finish(null);
+                  }, finish);
+                }
+              } catch (error) {
+                finish(error);
+              }
+            });
+          }
+
+          function importSummary(result, failed) {
+            var created = ((result && result.created) || []).length - failed;
+            var updated = (result && result.updated) || 0;
+            var commands = (result && result.commands) || 0;
+            var message = text('repair.import_done', 'Imported') + ' ' + commands + ' ' +
+              text('repair.import_commands', 'commands') + ', ' + updated + ' ' +
+              text('repair.import_updated', 'devices updated') + ', ' + created + ' ' +
+              text('repair.import_added', 'devices added');
+            if (failed) {
+              message += ', ' + failed + ' ' + text('repair.import_failed_devices', 'devices could not be added');
+            }
+            if (result && result.skipped) {
+              message += '. ' + result.skipped + ' ' + text('repair.import_skipped', 'rows were skipped');
+            }
+            return message;
+          }
+
+          function runImport(csvText) {
+            setTransfer('', text('repair.importing', 'Reading the file'));
+            request('import_codes', { csv: csvText }, function (result) {
+              var pending = (result && result.created) || [];
+              if (!pending.length) {
+                setTransfer('ok', importSummary(result, 0));
+                refresh();
+                return;
+              }
+              var failed = 0;
+              var chain = Promise.resolve();
+              pending.forEach(function (descriptor) {
+                chain = chain.then(function () {
+                  return createDevice(descriptor).then(function (error) {
+                    if (error) {
+                      failed += 1;
+                    }
+                  });
+                });
+              });
+              chain.then(function () {
+                setTransfer(failed ? 'no' : 'ok', importSummary(result, failed));
+                refresh();
+              });
+            }, function (error) {
+              setTransfer('no', (error && error.message) || String(error));
+            });
+          }
+
+          document.getElementById('editIntro').textContent = text('repair.subtitle', 'Manage the remotes and commands of this app');
+          document.getElementById('editTransferSection').textContent = text('repair.transfer_section', 'Import and export');
+          document.getElementById('editTransferHint').textContent = text('repair.transfer_hint', '');
+          document.getElementById('editExportBtn').textContent = text('repair.export', 'Export to CSV');
+          document.getElementById('editImportBtn').textContent = text('repair.import', 'Import from CSV');
+          document.getElementById('iconSheetTitle').textContent = text('repair.icon_sheet_title', 'Choose an icon');
+          document.getElementById('iconSheetClose').textContent = text('repair.icon_close', 'Close');
+
+          if (api.setTitle) {
+            api.setTitle(text('repair.title', 'IR codes maintenance'));
+          }
+
+          document.getElementById('editExportBtn').onclick = function () {
+            setTransfer('', text('repair.exporting', 'Preparing the export'));
+            request('export_codes', null, function (result) {
+              var name = (result && result.name) || '';
+              var url = (result && result.url) || '';
+              var started = url ? openCloudUrl(url) : false;
+              if (!started) {
+                started = blobDownload(name || text('repair.export_default', 'IR Codes.csv'), (result && result.csv) || '');
+              }
+              setTransfer(started ? 'ok' : 'no', started
+                ? text('repair.export_started', 'Download started:') + ' ' + name
+                : text('repair.export_failed', 'Export failed'));
+            }, function (error) {
+              setTransfer('no', (error && error.message) || String(error));
+            });
+          };
+
+          document.getElementById('editImportBtn').onclick = function () {
+            importFile.value = '';
+            importFile.click();
+          };
+
+          importFile.onchange = function () {
+            var file = importFile.files && importFile.files[0];
+            if (!file) {
+              return;
+            }
+            setTransfer('', text('repair.importing', 'Reading the file'));
+            var reader = new FileReader();
+            reader.onload = function () {
+              runImport(String(reader.result || ''));
+            };
+            reader.onerror = function () {
+              setTransfer('no', text('repair.import_failed', 'Import failed'));
+            };
+            reader.readAsText(file);
+          };
+
+          iconFile.onchange = function () {
+            var file = iconFile.files && iconFile.files[0];
+            if (!file) {
+              return;
+            }
+            var reader = new FileReader();
+            reader.onload = function () {
+              var content = String(reader.result || '');
+              if (content.toLowerCase().indexOf('<svg') === -1) {
+                showSheetStatus(text('repair.icon_not_svg', 'The selected file is not a valid SVG.'));
+                return;
+              }
+              pickIcon({ mode: 'svg', svg: content });
+            };
+            reader.onerror = function () {
+              showSheetStatus(text('repair.icon_not_svg', 'The selected file is not a valid SVG.'));
+            };
+            reader.readAsText(file);
+            iconFile.value = '';
+          };
+
+          document.getElementById('iconSheetClose').onclick = function () {
+            closeIconSheet();
+          };
+
+          iconSheet.onclick = function (event) {
+            if (event.target === iconSheet) {
+              closeIconSheet();
+            }
+          };
+
+          document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && !dirty) {
+              refresh();
+            }
+          });
+
+          window.addEventListener('pageshow', function () {
+            if (!dirty) {
+              refresh();
+            }
+          });
+
+          standardIcons = fallbackIconIds.map(function (iconId) {
+            return { id: iconId, label: iconId };
+          });
+          buildIconGrid();
+
+          request('get_standard_icons', null, function (result) {
+            if (Array.isArray(result) && result.length) {
+              standardIcons = result;
+              buildIconGrid();
+            }
+          }, function () {});
+
+          refresh();
+        }
+
+        function preventZoom() {
+          if (window.irNoZoomReady) {
+            return;
+          }
+          window.irNoZoomReady = true;
+          function block(event) {
+            if (event.preventDefault) {
+              event.preventDefault();
+            }
+          }
+          document.addEventListener('gesturestart', block, false);
+          document.addEventListener('gesturechange', block, false);
+          document.addEventListener('gestureend', block, false);
+          var options = false;
+          try {
+            var probe = Object.defineProperty({}, 'passive', {
+              get: function () {
+                options = { passive: false };
+                return false;
+              }
+            });
+            var noop = function () {};
+            window.addEventListener('irzoomprobe', noop, probe);
+            window.removeEventListener('irzoomprobe', noop, probe);
+          } catch (error) {
+            options = false;
+          }
+          document.addEventListener('touchmove', function (event) {
+            if (event.touches && event.touches.length > 1) {
+              block(event);
+            }
+          }, options);
+        }
+
+        function boot() {
+          if (typeof Homey !== 'undefined' && Homey) {
+            start(Homey);
+            return;
+          }
+          attempts += 1;
+          if (attempts < 100) {
+            setTimeout(boot, 50);
+          }
+        }
+
+        boot();
+      }());
+    </script>
+  </body>
+</html>

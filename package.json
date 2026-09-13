@@ -1,0 +1,15 @@
+{
+  "name": "com.zperx.infrared",
+  "version": "0.0.3",
+  "description": "Get your Infrared to the next level",
+  "main": "app.js",
+  "engines": {
+    "homey": ">=12.5.0"
+  },
+  "scripts": {
+    "build": "homey app build",
+    "validate": "homey app validate",
+    "dev": "homey app run",
+    "install-homey": "homey app install"
+  }
+}

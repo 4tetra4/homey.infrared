@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no" />
+    <style>
+      html {
+        -webkit-text-size-adjust: 100%;
+        touch-action: pan-y;
+        overflow-y: auto;
+      }
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+      }
+      #irButtonView {
+        box-sizing: border-box;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #1c1c1e;
+        touch-action: pan-y;
+      }
+      #irButtonView * {
+        box-sizing: border-box;
+      }
+      #irButtonView .card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 18px;
+        margin: 0 0 14px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      }
+      #irButtonView .card .cardLabel {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #8e8e93;
+        margin-bottom: 10px;
+      }
+      #irButtonView .nameRow {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      #irButtonView .nameRow .preview {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: linear-gradient(145deg, #33383c, #202426);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.18);
+      }
+      #irButtonView .nameRow .preview img {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+        filter: brightness(0) invert(1);
+      }
+      #irButtonView .nameRow .field {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      #irButtonView input[type='text'] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px 14px;
+        border-radius: 12px;
+        border: 1.5px solid #e3e3e8;
+        background: #f9f9fb;
+        font-size: 16px;
+        font-family: inherit;
+        color: #1c1c1e;
+        outline: none;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      #irButtonView input[type='text']:focus {
+        border-color: #B4182D;
+        background: #fff;
+      }
+      #irButtonView .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+        gap: 10px;
+      }
+      #irButtonView .tile {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        border-radius: 14px;
+        background: #f2f2f5;
+        border: 2px solid transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: border-color 0.12s ease, background 0.12s ease, transform 0.08s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irButtonView .tile:active {
+        transform: scale(0.94);
+      }
+      #irButtonView .tile img {
+        width: 55%;
+        height: 55%;
+        object-fit: contain;
+        opacity: 0.75;
+      }
+      #irButtonView .tile.selected {
+        background: #fdeef0;
+        border-color: #B4182D;
+      }
+      #irButtonView .tile.selected img {
+        opacity: 1;
+      }
+      #irButtonView .tile.upload {
+        background: #fff;
+        border: 2px dashed #c9c9cf;
+        color: #8e8e93;
+        font-size: 24px;
+        font-weight: 300;
+        flex-direction: column;
+      }
+      #irButtonView .tile.upload.selected {
+        border-color: #B4182D;
+        color: #B4182D;
+        background: #fdeef0;
+      }
+      #irButtonView .tile.upload .plus {
+        line-height: 1;
+        font-size: 26px;
+      }
+      #irButtonView .tile.upload .txt {
+        font-size: 9px;
+        margin-top: 2px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      #irButtonView .error {
+        color: #B4182D;
+        font-size: 14px;
+        margin: 10px 2px;
+        display: none;
+      }
+      #irButtonView #buttonNext {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+        padding: 15px;
+        border: 0;
+        border-radius: 14px;
+        background: #B4182D;
+        color: #fff;
+        font-size: 16px;
+        font-family: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(180, 24, 45, 0.3);
+        transition: transform 0.08s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irButtonView #buttonNext:active {
+        transform: scale(0.98);
+      }
+      #irButtonView #buttonNext:disabled {
+        cursor: default;
+        opacity: 0.6;
+      }
+      #irButtonView #buttonFile {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="irButtonView">
+      <header class="homey-header">
+        <h1 class="homey-title" id="buttonTitle">Name this command</h1>
+        <p class="homey-subtitle" id="buttonSubtitle">Give this button a name and an icon</p>
+      </header>
+      <div class="card">
+        <span class="cardLabel" id="buttonNameLabel">Command name</span>
+        <div class="nameRow">
+          <div class="preview">
+            <img id="buttonPreviewImg" src="../assets/icon.svg" alt="" />
+          </div>
+          <div class="field">
+            <input id="buttonName" type="text" placeholder="Power" />
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <span class="cardLabel" id="buttonIconLabel">Icon</span>
+        <div class="grid" id="buttonIconGrid"></div>
+      </div>
+      <p class="error" id="buttonErrorText" aria-live="polite"></p>
+      <button id="buttonNext" type="button">Add command</button>
+      <input id="buttonFile" type="file" accept=".svg,image/svg+xml" />
+    </div>
+    <script type="application/javascript">
+      (function () {
+        var started = false;
+        var attempts = 0;
+
+        function start(api) {
+          if (started) {
+            return;
+          }
+          started = true;
+
+          preventZoom();
+
+          var iconIds = ['icon', 'power', 'home', 'OK', 'TV', 'aux2', 'menu', 'return', 'play', 'stop', 'pause', 'rec', 'fastbackward', 'fastforward', 'skip', 'plus', 'minus', 'mute', 'left', 'right', 'up', 'down', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+          var selectedIconId = 'icon';
+          var uploadedSvg = null;
+          var uploadTile = null;
+          var iconGrid = document.getElementById('buttonIconGrid');
+          var previewImg = document.getElementById('buttonPreviewImg');
+          var fileInput = document.getElementById('buttonFile');
+          var errorText = document.getElementById('buttonErrorText');
+          var nextButton = document.getElementById('buttonNext');
+
+          function text(key, fallback) {
+            try {
+              return api.__(key) || fallback;
+            } catch (error) {
+              return fallback;
+            }
+          }
+
+          function request(event, data, success, failure) {
+            var finished = false;
+            function complete(error, result) {
+              if (finished) {
+                return;
+              }
+              finished = true;
+              if (error) {
+                failure(error);
+              } else {
+                success(result);
+              }
+            }
+            try {
+              var result = api.emit(event, data, complete);
+              if (result && typeof result.then === 'function') {
+                result.then(function (value) {
+                  complete(null, value);
+                }, complete);
+              }
+            } catch (error) {
+              complete(error);
+            }
+          }
+
+          function showError(message) {
+            errorText.textContent = message && message.message ? message.message : String(message);
+            errorText.style.display = 'block';
+          }
+
+          function clearError() {
+            errorText.style.display = 'none';
+          }
+
+          function iconPath(iconId) {
+            return '../assets/remote_icons/' + iconId + '.svg';
+          }
+
+          function updateSelection() {
+            var tiles = iconGrid.querySelectorAll('.tile');
+            for (var i = 0; i < tiles.length; i += 1) {
+              var isUpload = tiles[i] === uploadTile;
+              var match = isUpload
+                ? selectedIconId === '__upload__'
+                : tiles[i].getAttribute('data-id') === selectedIconId;
+              if (match) {
+                tiles[i].className = isUpload ? 'tile upload selected' : 'tile selected';
+              } else {
+                tiles[i].className = isUpload ? 'tile upload' : 'tile';
+              }
+            }
+          }
+
+          function selectStandard(iconId) {
+            selectedIconId = iconId;
+            uploadedSvg = null;
+            previewImg.src = iconPath(iconId);
+            clearError();
+            updateSelection();
+          }
+
+          function renderGrid() {
+            iconGrid.innerHTML = '';
+            for (var i = 0; i < iconIds.length; i += 1) {
+              (function (iconId) {
+                var tile = document.createElement('div');
+                tile.className = 'tile';
+                tile.setAttribute('data-id', iconId);
+                tile.title = iconId;
+                var image = document.createElement('img');
+                image.src = iconPath(iconId);
+                image.alt = iconId;
+                tile.appendChild(image);
+                tile.onclick = function () {
+                  selectStandard(iconId);
+                };
+                iconGrid.appendChild(tile);
+              }(iconIds[i]));
+            }
+            uploadTile = document.createElement('div');
+            uploadTile.className = 'tile upload';
+            uploadTile.setAttribute('data-id', '__upload__');
+            uploadTile.innerHTML = '<span class="plus">+</span><span class="txt"></span>';
+            uploadTile.onclick = function () {
+              fileInput.click();
+            };
+            iconGrid.appendChild(uploadTile);
+            uploadTile.querySelector('.txt').textContent = text('pair.icon_upload_tile', 'SVG');
+            previewImg.src = iconPath(selectedIconId);
+            updateSelection();
+          }
+
+          document.getElementById('buttonTitle').textContent = text('pair.button_title', 'Name this command');
+          document.getElementById('buttonSubtitle').textContent = text('pair.button_subtitle', 'Give this button a name and an icon');
+          document.getElementById('buttonNameLabel').textContent = text('pair.button_name_label', 'Command name');
+          document.getElementById('buttonIconLabel').textContent = text('pair.button_icon_label', 'Icon');
+          nextButton.textContent = text('pair.button_next', 'Add command');
+
+          if (api.setTitle) {
+            api.setTitle(text('pair.button_title', 'Name this command'));
+          }
+
+          fileInput.onchange = function () {
+            var file = fileInput.files[0];
+            if (!file) {
+              return;
+            }
+            var reader = new FileReader();
+            reader.onload = function () {
+              var value = String(reader.result || '');
+              if (value.toLowerCase().indexOf('<svg') === -1) {
+                showError(text('pair.icon_not_svg', 'The selected file is not a valid SVG.'));
+                return;
+              }
+              uploadedSvg = value;
+              selectedIconId = '__upload__';
+              previewImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(value);
+              clearError();
+              updateSelection();
+            };
+            reader.onerror = function () {
+              showError(text('pair.icon_not_svg', 'The selected file is not a valid SVG.'));
+            };
+            reader.readAsText(file);
+            fileInput.value = '';
+          };
+
+          nextButton.onclick = function () {
+            var payload = {
+              name: document.getElementById('buttonName').value,
+              iconId: selectedIconId === '__upload__' ? null : selectedIconId,
+              svg: selectedIconId === '__upload__' ? uploadedSvg : null
+            };
+            nextButton.disabled = true;
+            clearError();
+            request('set_button', payload, function (next) {
+              nextButton.disabled = false;
+              try {
+                api.showView(next || 'more');
+              } catch (error) {
+                api.alert(String(error));
+              }
+            }, function (error) {
+              nextButton.disabled = false;
+              showError(error);
+            });
+          };
+
+          renderGrid();
+        }
+
+        function preventZoom() {
+          if (window.irNoZoomReady) {
+            return;
+          }
+          window.irNoZoomReady = true;
+          function block(event) {
+            if (event.preventDefault) {
+              event.preventDefault();
+            }
+          }
+          document.addEventListener('gesturestart', block, false);
+          document.addEventListener('gesturechange', block, false);
+          document.addEventListener('gestureend', block, false);
+          var options = false;
+          try {
+            var probe = Object.defineProperty({}, 'passive', {
+              get: function () {
+                options = { passive: false };
+                return false;
+              }
+            });
+            var noop = function () {};
+            window.addEventListener('irzoomprobe', noop, probe);
+            window.removeEventListener('irzoomprobe', noop, probe);
+          } catch (error) {
+            options = false;
+          }
+          document.addEventListener('touchmove', function (event) {
+            if (event.touches && event.touches.length > 1) {
+              block(event);
+            }
+          }, options);
+        }
+
+        function boot() {
+          if (typeof Homey !== 'undefined' && Homey) {
+            start(Homey);
+            return;
+          }
+          attempts += 1;
+          if (attempts < 100) {
+            setTimeout(boot, 50);
+          }
+        }
+
+        boot();
+      }());
+    </script>
+  </body>
+</html>

@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no" />
+    <style>
+      html {
+        -webkit-text-size-adjust: 100%;
+        touch-action: pan-y;
+        overflow-y: auto;
+      }
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+      }
+      #irProntoView {
+        box-sizing: border-box;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #1c1c1e;
+        touch-action: pan-y;
+      }
+      #irProntoView * {
+        box-sizing: border-box;
+      }
+      #irProntoView .intro {
+        margin: 0 4px 12px;
+        color: #6b6b70;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      #irProntoView .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 12px 0;
+      }
+      #irProntoView .tab {
+        flex: 1 1 auto;
+        padding: 10px 8px;
+        border: 0;
+        border-radius: 10px;
+        background: #e8e8ed;
+        color: #1c1c1e;
+        font-size: 14px;
+        font-family: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irProntoView .tab.active {
+        background: #B4182D;
+        color: #fff;
+      }
+      #irProntoView textarea,
+      #irProntoView input[type='text'],
+      #irProntoView input[type='number'],
+      #irProntoView select {
+        width: 100%;
+        font-size: 14px;
+        font-family: inherit;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid #d8d8dc;
+        background: #fff;
+        color: #1c1c1e;
+      }
+      #irProntoView textarea {
+        min-height: 140px;
+        font-family: monospace;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      #irProntoView #prontoToggleSecondCode {
+        min-height: 92px;
+      }
+      #irProntoView .codeEntry.flashOk {
+        animation: irProntoFlashOk 0.55s ease-out;
+      }
+      #irProntoView .codeEntry.flashToggle {
+        animation: irProntoFlashToggle 0.55s ease-out;
+      }
+      #irProntoView .codeEntry.flashBad {
+        animation: irProntoFlashBad 0.55s ease-out;
+      }
+      @keyframes irProntoFlashOk {
+        0% {
+          background-color: #A0E8AA;
+        }
+        45% {
+          background-color: #A0E8AA;
+        }
+        100% {
+          background-color: #ffffff;
+        }
+      }
+      @keyframes irProntoFlashToggle {
+        0% {
+          background-color: #78C6A3;
+        }
+        45% {
+          background-color: #78C6A3;
+        }
+        100% {
+          background-color: #ffffff;
+        }
+      }
+      @keyframes irProntoFlashBad {
+        0% {
+          background-color: #ef9aa4;
+        }
+        45% {
+          background-color: #ef9aa4;
+        }
+        100% {
+          background-color: #ffffff;
+        }
+      }
+      #irProntoView .field {
+        margin: 12px 0;
+      }
+      #irProntoView .field label {
+        display: block;
+        font-size: 13px;
+        color: #6b6b70;
+        margin-bottom: 6px;
+      }
+      #irProntoView .formatPanel {
+        display: none;
+      }
+      #irProntoView .formatPanel.active {
+        display: block;
+      }
+      #irProntoView .hint {
+        color: #6b6b70;
+        font-size: 13px;
+        line-height: 1.4;
+        margin: 8px 2px;
+      }
+      #irProntoView .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 12px;
+      }
+      #irProntoView .groupTitle {
+        font-size: 13px;
+        font-weight: 700;
+        color: #1c1c1e;
+        margin: 14px 0 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      #irProntoView .togglePanel,
+      #irProntoView .statusPanel {
+        display: none;
+        margin: 14px 0;
+        padding: 14px;
+        border-radius: 12px;
+        background: #f5f5f7;
+      }
+      #irProntoView .togglePanel.visible,
+      #irProntoView .statusPanel.visible {
+        display: block;
+      }
+      #irProntoView .toggleTitle,
+      #irProntoView .statusTitle {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      #irProntoView .statusText {
+        margin-top: 5px;
+        color: #55555a;
+        font-size: 13px;
+        line-height: 1.45;
+        word-break: break-word;
+      }
+      #irProntoView .toggleChoices {
+        margin-top: 10px;
+      }
+      #irProntoView .toggleChoice {
+        display: flex;
+        align-items: flex-start;
+        margin: 9px 0;
+        color: #1c1c1e;
+        font-size: 14px;
+        line-height: 1.35;
+        cursor: pointer;
+      }
+      #irProntoView .toggleChoice input {
+        flex: 0 0 auto;
+        width: auto;
+        margin: 2px 9px 0 0;
+      }
+      #irProntoView #prontoToggleSecond {
+        display: none;
+        padding-top: 2px;
+      }
+      #irProntoView #prontoToggleSecond.visible {
+        display: block;
+      }
+      #irProntoView .error {
+        color: #B4182D;
+        font-size: 14px;
+        margin: 10px 2px;
+      }
+      #irProntoView .actionButton {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        padding: 13px;
+        border: 0;
+        border-radius: 12px;
+        color: #fff;
+        font-size: 16px;
+        font-family: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irProntoView #prontoIdentify,
+      #irProntoView #prontoNext {
+        background: #B4182D;
+      }
+      #irProntoView #prontoSend,
+      #irProntoView #prontoListen {
+        background: #1c1c1e;
+      }
+      #irProntoView .actionButton:disabled {
+        cursor: default;
+        opacity: 0.42;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="irProntoView">
+      <p class="intro" id="prontoIntro"></p>
+      <div class="tabs">
+        <button class="tab active" type="button" data-format="prontohex" id="prontoTabPronto"></button>
+        <button class="tab" type="button" data-format="hex" id="prontoTabHex"></button>
+        <button class="tab" type="button" data-format="globalcache" id="prontoTabGc"></button>
+        <button class="tab" type="button" data-format="broadlink" id="prontoTabBl"></button>
+        <button class="tab" type="button" data-format="homey" id="prontoTabHomey"></button>
+      </div>
+
+      <div class="formatPanel active" id="prontoPanelProntohex">
+        <div class="field">
+          <label for="prontoCode" id="prontoCodeLabel"></label>
+          <textarea class="codeEntry" id="prontoCode" spellcheck="false"></textarea>
+        </div>
+        <p class="hint" id="prontoCodeHint"></p>
+      </div>
+
+      <div class="formatPanel" id="prontoPanelHex">
+        <div class="field">
+          <label for="prontoHexProtocol" id="prontoHexProtocolLabel"></label>
+          <select id="prontoHexProtocol">
+            <option value="nec">NEC</option>
+            <option value="sony">Sony SIRC</option>
+            <option value="samsung">Samsung</option>
+            <option value="jvc">JVC</option>
+            <option value="panasonic">Panasonic</option>
+            <option value="rc5">RC5</option>
+            <option value="rc6_mode0">RC6 mode 0</option>
+            <option value="rc6_mode6a">RC6 mode 6A</option>
+            <option value="generic">Generic</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="prontoHexCode" id="prontoHexCodeLabel"></label>
+          <input class="codeEntry" type="text" id="prontoHexCode" spellcheck="false" placeholder="00FF02FD" />
+        </div>
+        <p class="hint" id="prontoHexCodeHint"></p>
+        <p class="hint" id="prontoHexBiphaseHint"></p>
+      </div>
+
+      <div class="formatPanel" id="prontoPanelGlobalcache">
+        <div class="field">
+          <label for="prontoGcCode" id="prontoGcCodeLabel"></label>
+          <textarea class="codeEntry" id="prontoGcCode" spellcheck="false" placeholder="1:1,1,38000,1,1,9000,4500,..."></textarea>
+        </div>
+        <p class="hint" id="prontoGcCodeHint"></p>
+      </div>
+
+      <div class="formatPanel" id="prontoPanelBroadlink">
+        <div class="field">
+          <label for="prontoBlCode" id="prontoBlCodeLabel"></label>
+          <textarea class="codeEntry" id="prontoBlCode" spellcheck="false" placeholder="26 00 62 00 ..."></textarea>
+        </div>
+        <p class="hint" id="prontoBlCodeHint"></p>
+      </div>
+
+      <div class="formatPanel" id="prontoPanelHomey">
+        <p class="hint" id="prontoHomeyIntro"></p>
+        <div class="groupTitle" id="prontoHomeyGroupTiming"></div>
+        <div class="grid2">
+          <div class="field"><label for="prontoHomeyCarrier" id="prontoHomeyCarrierLabel"></label><input type="number" id="prontoHomeyCarrier" step="1" value="37900" /></div>
+          <div class="field"><label for="prontoHomeySofOn" id="prontoHomeySofOnLabel"></label><input type="number" id="prontoHomeySofOn" step="1" value="4535" /></div>
+          <div class="field"><label for="prontoHomeySofOff" id="prontoHomeySofOffLabel"></label><input type="number" id="prontoHomeySofOff" step="1" value="4465" /></div>
+          <div class="field"><label for="prontoHomeyEofOn" id="prontoHomeyEofOnLabel"></label><input type="number" id="prontoHomeyEofOn" step="1" value="590" /></div>
+          <div class="field"><label for="prontoHomeyZeroOn" id="prontoHomeyZeroOnLabel"></label><input type="number" id="prontoHomeyZeroOn" step="1" value="590" /></div>
+          <div class="field"><label for="prontoHomeyZeroOff" id="prontoHomeyZeroOffLabel"></label><input type="number" id="prontoHomeyZeroOff" step="1" value="590" /></div>
+          <div class="field"><label for="prontoHomeyOneOn" id="prontoHomeyOneOnLabel"></label><input type="number" id="prontoHomeyOneOn" step="1" value="590" /></div>
+          <div class="field"><label for="prontoHomeyOneOff" id="prontoHomeyOneOffLabel"></label><input type="number" id="prontoHomeyOneOff" step="1" value="1690" /></div>
+        </div>
+        <div class="groupTitle" id="prontoHomeyGroupCode"></div>
+        <div class="field">
+          <label for="prontoHomeyData" id="prontoHomeyDataLabel"></label>
+          <textarea class="codeEntry" id="prontoHomeyData" spellcheck="false" placeholder="1110000011100000"></textarea>
+        </div>
+        <p class="hint" id="prontoHomeyDataHint"></p>
+        <div class="groupTitle" id="prontoHomeyGroupExtra"></div>
+        <div class="grid2">
+          <div class="field"><label for="prontoHomeyInterval" id="prontoHomeyIntervalLabel"></label><input type="number" id="prontoHomeyInterval" step="1" value="1000" /></div>
+          <div class="field"><label for="prontoHomeySensitivity" id="prontoHomeySensitivityLabel"></label><input type="number" id="prontoHomeySensitivity" step="0.1" min="0" max="1" value="0.0" /></div>
+          <div class="field"><label for="prontoHomeyRepetitions" id="prontoHomeyRepetitionsLabel"></label><input type="number" id="prontoHomeyRepetitions" step="1" min="1" max="255" value="10" /></div>
+          <div class="field"><label for="prontoHomeyMinLength" id="prontoHomeyMinLengthLabel"></label><input type="number" id="prontoHomeyMinLength" step="1" value="32" /></div>
+          <div class="field"><label for="prontoHomeyMaxLength" id="prontoHomeyMaxLengthLabel"></label><input type="number" id="prontoHomeyMaxLength" step="1" value="32" /></div>
+        </div>
+        <p class="hint" id="prontoHomeyExtraHint"></p>
+      </div>
+
+      <div class="togglePanel" id="prontoTogglePanel">
+        <div class="toggleTitle" id="prontoToggleTitle"></div>
+        <p class="hint" id="prontoToggleHint"></p>
+        <div class="toggleChoices">
+          <label class="toggleChoice">
+            <input type="radio" name="prontoToggleMode" value="auto" checked />
+            <span id="prontoToggleAuto"></span>
+          </label>
+          <label class="toggleChoice">
+            <input type="radio" name="prontoToggleMode" value="second" />
+            <span id="prontoToggleManual"></span>
+          </label>
+          <label class="toggleChoice">
+            <input type="radio" name="prontoToggleMode" value="none" />
+            <span id="prontoToggleNone"></span>
+          </label>
+        </div>
+        <div id="prontoToggleSecond">
+          <div class="field">
+            <label for="prontoToggleSecondFormat" id="prontoToggleSecondFormatLabel"></label>
+            <select id="prontoToggleSecondFormat">
+              <option value="prontohex">Pronto Hex</option>
+              <option value="hex">HEX</option>
+              <option value="globalcache">Global Caché</option>
+              <option value="broadlink">Broadlink</option>
+              <option value="homey">Homey</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prontoToggleSecondCode" id="prontoToggleSecondCodeLabel"></label>
+            <textarea id="prontoToggleSecondCode" spellcheck="false"></textarea>
+          </div>
+          <p class="hint" id="prontoToggleSecondHint"></p>
+        </div>
+      </div>
+
+      <div class="statusPanel" id="prontoStatusPanel" role="status">
+        <div class="statusTitle" id="prontoStatusTitle"></div>
+        <div class="statusText" id="prontoStatusText"></div>
+      </div>
+      <p class="error" id="prontoErrorText" style="display: none;"></p>
+      <button class="actionButton" id="prontoIdentify" type="button"></button>
+      <button class="actionButton" id="prontoSend" type="button" disabled></button>
+      <button class="actionButton" id="prontoListen" type="button" disabled></button>
+      <button class="actionButton" id="prontoNext" type="button" disabled></button>
+    </div>
+    <script type="application/javascript">
+      (function () {
+        var started = false;
+        var attempts = 0;
+
+        function start(api) {
+          if (started) {
+            return;
+          }
+          started = true;
+
+          preventZoom();
+
+          var view = document.getElementById('irProntoView');
+          var errorText = document.getElementById('prontoErrorText');
+          var identifyBtn = document.getElementById('prontoIdentify');
+          var sendBtn = document.getElementById('prontoSend');
+          var listenBtn = document.getElementById('prontoListen');
+          var nextBtn = document.getElementById('prontoNext');
+          var togglePanel = document.getElementById('prontoTogglePanel');
+          var toggleSecond = document.getElementById('prontoToggleSecond');
+          var statusPanel = document.getElementById('prontoStatusPanel');
+          var statusTitle = document.getElementById('prontoStatusTitle');
+          var statusText = document.getElementById('prontoStatusText');
+          var activeFormat = 'prontohex';
+          var prepared = false;
+          var listening = false;
+          var record = null;
+          var tabs = view.querySelectorAll('.tab');
+          var codeEntries = view.querySelectorAll('.codeEntry');
+          var panels = {
+            prontohex: document.getElementById('prontoPanelProntohex'),
+            hex: document.getElementById('prontoPanelHex'),
+            globalcache: document.getElementById('prontoPanelGlobalcache'),
+            broadlink: document.getElementById('prontoPanelBroadlink'),
+            homey: document.getElementById('prontoPanelHomey')
+          };
+          var entryIds = {
+            prontohex: 'prontoCode',
+            hex: 'prontoHexCode',
+            globalcache: 'prontoGcCode',
+            broadlink: 'prontoBlCode',
+            homey: 'prontoHomeyData'
+          };
+
+          function text(key, fallback) {
+            try {
+              return api.__(key) || fallback;
+            } catch (error) {
+              return fallback;
+            }
+          }
+
+          function request(event, data, success, failure) {
+            var finished = false;
+            function complete(error, result) {
+              if (finished) {
+                return;
+              }
+              finished = true;
+              if (error) {
+                failure(error);
+              } else {
+                success(result);
+              }
+            }
+            try {
+              var result = api.emit(event, data, complete);
+              if (result && typeof result.then === 'function') {
+                result.then(function (value) {
+                  complete(null, value);
+                }, complete);
+              }
+            } catch (error) {
+              complete(error);
+            }
+          }
+
+          function label(id, key, fallback) {
+            document.getElementById(id).textContent = text(key, fallback);
+          }
+
+          function value(id) {
+            return document.getElementById(id).value;
+          }
+
+          function number(id) {
+            return Number(document.getElementById(id).value);
+          }
+
+          function toggleMode() {
+            var selected = view.querySelector('input[name="prontoToggleMode"]:checked');
+            return selected ? selected.value : 'auto';
+          }
+
+          function protocolName(protocol) {
+            return text('pair.protocol_' + protocol, protocol ? protocol.toUpperCase() : 'Unknown');
+          }
+
+          function showStatus(title, detail) {
+            statusPanel.className = 'statusPanel visible';
+            statusTitle.textContent = title;
+            statusText.textContent = detail || '';
+          }
+
+          function showError(error) {
+            errorText.textContent = (error && error.message) || String(error);
+            errorText.style.display = 'block';
+          }
+
+          function clearError() {
+            errorText.style.display = 'none';
+            errorText.textContent = '';
+          }
+
+          function setPrepared(ready) {
+            prepared = ready;
+            sendBtn.disabled = !ready;
+            listenBtn.disabled = !ready || !record || !record.rxSupported;
+            nextBtn.disabled = !ready;
+          }
+
+          function invalidate(keepToggle) {
+            setPrepared(false);
+            clearError();
+            if (!keepToggle) {
+              record = null;
+              togglePanel.className = 'togglePanel';
+              toggleSecond.className = '';
+              view.querySelector('input[name="prontoToggleMode"][value="auto"]').checked = true;
+              statusPanel.className = 'statusPanel';
+            }
+          }
+
+          function activeEntry() {
+            return document.getElementById(entryIds[activeFormat]);
+          }
+
+          function flashEntry(kind) {
+            for (var i = 0; i < codeEntries.length; i += 1) {
+              codeEntries[i].className = 'codeEntry';
+            }
+            var entry = activeEntry();
+            if (!entry) {
+              return;
+            }
+            void entry.offsetWidth;
+            entry.className = 'codeEntry ' + (kind === 'bad' ? 'flashBad' : (kind === 'toggle' ? 'flashToggle' : 'flashOk'));
+          }
+
+          function collect() {
+            var data;
+            if (activeFormat === 'hex') {
+              data = {
+                format: 'hex',
+                protocol: value('prontoHexProtocol'),
+                value: value('prontoHexCode')
+              };
+            } else if (activeFormat === 'globalcache') {
+              data = { format: 'globalcache', value: value('prontoGcCode') };
+            } else if (activeFormat === 'broadlink') {
+              data = { format: 'broadlink', value: value('prontoBlCode') };
+            } else if (activeFormat === 'homey') {
+              var spec = {
+                carrier: number('prontoHomeyCarrier'),
+                sof: [number('prontoHomeySofOn'), number('prontoHomeySofOff')],
+                eof: [number('prontoHomeyEofOn')],
+                words: [
+                  [number('prontoHomeyZeroOn'), number('prontoHomeyZeroOff')],
+                  [number('prontoHomeyOneOn'), number('prontoHomeyOneOff')]
+                ],
+                prefixData: value('prontoHomeyData'),
+                interval: number('prontoHomeyInterval'),
+                sensitivity: number('prontoHomeySensitivity'),
+                repetitions: number('prontoHomeyRepetitions'),
+                minimalLength: number('prontoHomeyMinLength'),
+                maximalLength: number('prontoHomeyMaxLength')
+              };
+              data = { format: 'homey', value: JSON.stringify(spec) };
+            } else {
+              data = { format: 'prontohex', value: value('prontoCode') };
+            }
+            data.toggleMode = toggleMode();
+            if (data.toggleMode === 'second') {
+              data.second = {
+                format: value('prontoToggleSecondFormat'),
+                protocol: record && record.protocol ? record.protocol : value('prontoHexProtocol'),
+                value: value('prontoToggleSecondCode')
+              };
+            }
+            return data;
+          }
+
+          function renderRecord(data) {
+            record = data;
+            if (data && data.toggleMode) {
+              if (togglePanel.className.indexOf('visible') === -1) {
+                document.getElementById('prontoToggleSecondFormat').value = activeFormat;
+              }
+              togglePanel.className = 'togglePanel visible';
+            } else {
+              togglePanel.className = 'togglePanel';
+            }
+            var details = protocolName(data.protocol) + ' (' + data.protocol + ')';
+            if (data.detail) {
+              details += '. ' + data.detail;
+            }
+            showStatus(text('pair.pronto_ready', 'Code ready'), details);
+          }
+
+          function prepare(success) {
+            clearError();
+            identifyBtn.disabled = true;
+            request('set_pronto', collect(), function (data) {
+              identifyBtn.disabled = false;
+              renderRecord(data);
+              setPrepared(true);
+              if (success) {
+                success(data);
+              }
+            }, function (error) {
+              identifyBtn.disabled = false;
+              setPrepared(false);
+              showError(error);
+            });
+          }
+
+          function activate(format) {
+            activeFormat = format;
+            invalidate(false);
+            for (var i = 0; i < tabs.length; i += 1) {
+              tabs[i].className = tabs[i].getAttribute('data-format') === format ? 'tab active' : 'tab';
+            }
+            Object.keys(panels).forEach(function (key) {
+              panels[key].className = key === format ? 'formatPanel active' : 'formatPanel';
+            });
+          }
+
+          label('prontoIntro', 'pair.pronto_subtitle', 'Choose a format, enter the code, then identify and test it');
+          label('prontoTabPronto', 'pair.pronto_format_pronto', 'Pronto Hex');
+          label('prontoTabHex', 'pair.pronto_format_hex', 'HEX');
+          label('prontoTabGc', 'pair.pronto_format_gc', 'Global Caché');
+          label('prontoTabBl', 'pair.pronto_format_broadlink', 'Broadlink');
+          label('prontoTabHomey', 'pair.pronto_format_homey', 'Homey');
+          label('prontoHomeyIntro', 'pair.pronto_homey_intro', '');
+          label('prontoHomeyGroupTiming', 'pair.pronto_homey_group_timing', 'Timings');
+          label('prontoHomeyGroupCode', 'pair.pronto_homey_group_code', 'Code');
+          label('prontoHomeyGroupExtra', 'pair.pronto_homey_group_extra', 'Other fields');
+          label('prontoHomeyCarrierLabel', 'pair.pronto_homey_carrier', 'Carrier (Hz)');
+          label('prontoHomeySofOnLabel', 'pair.pronto_homey_sof_on', 'SOF on');
+          label('prontoHomeySofOffLabel', 'pair.pronto_homey_sof_off', 'SOF off');
+          label('prontoHomeyEofOnLabel', 'pair.pronto_homey_eof_on', 'EOF on');
+          label('prontoHomeyZeroOnLabel', 'pair.pronto_homey_zero_on', 'Bit 0 on');
+          label('prontoHomeyZeroOffLabel', 'pair.pronto_homey_zero_off', 'Bit 0 off');
+          label('prontoHomeyOneOnLabel', 'pair.pronto_homey_one_on', 'Bit 1 on');
+          label('prontoHomeyOneOffLabel', 'pair.pronto_homey_one_off', 'Bit 1 off');
+          label('prontoHomeyDataLabel', 'pair.pronto_homey_data', 'Code (bits)');
+          label('prontoHomeyDataHint', 'pair.pronto_homey_data_hint', '');
+          label('prontoHomeyIntervalLabel', 'pair.pronto_homey_interval', 'Interval (ms)');
+          label('prontoHomeySensitivityLabel', 'pair.pronto_homey_sensitivity', 'Sensitivity (0 to 1)');
+          label('prontoHomeyRepetitionsLabel', 'pair.pronto_homey_repetitions', 'Repetitions');
+          label('prontoHomeyMinLengthLabel', 'pair.pronto_homey_minlength', 'Minimum length (bits)');
+          label('prontoHomeyMaxLengthLabel', 'pair.pronto_homey_maxlength', 'Maximum length (bits)');
+          label('prontoHomeyExtraHint', 'pair.pronto_homey_extra_hint', '');
+          label('prontoCodeLabel', 'pair.pronto_pronto_label', 'Pronto Hex');
+          label('prontoCodeHint', 'pair.pronto_pronto_hint', '');
+          label('prontoHexProtocolLabel', 'pair.pronto_hex_protocol', 'Protocol');
+          label('prontoHexCodeLabel', 'pair.pronto_hex_label', 'HEX code');
+          label('prontoHexCodeHint', 'pair.pronto_hex_hint', '');
+          label('prontoHexBiphaseHint', 'pair.pronto_hex_biphase_hint', '');
+          label('prontoGcCodeLabel', 'pair.pronto_gc_label', 'Global Caché sendir code');
+          label('prontoGcCodeHint', 'pair.pronto_gc_hint', '');
+          label('prontoBlCodeLabel', 'pair.pronto_broadlink_label', 'Broadlink code');
+          label('prontoBlCodeHint', 'pair.pronto_broadlink_hint', '');
+          label('prontoToggleTitle', 'pair.pronto_toggle_title', 'RC5 or RC6 toggle handling');
+          label('prontoToggleHint', 'pair.pronto_toggle_hint', 'Save the canonical command and its toggle bit definition.');
+          label('prontoToggleAuto', 'pair.pronto_toggle_auto', 'Identify the toggle bit from the protocol structure');
+          label('prontoToggleManual', 'pair.pronto_toggle_manual', 'Enter the second toggle definition');
+          label('prontoToggleNone', 'pair.pronto_toggle_none', 'Do nothing, send the code exactly as entered');
+          label('prontoToggleSecondFormatLabel', 'pair.pronto_toggle_second_format', 'Second definition format');
+          label('prontoToggleSecondCodeLabel', 'pair.pronto_toggle_second_code', 'Second toggle definition');
+          label('prontoToggleSecondHint', 'pair.pronto_toggle_second_hint', 'Enter the same command with the opposite toggle bit.');
+          label('prontoIdentify', 'pair.pronto_identify', 'Identify code');
+          label('prontoSend', 'pair.pronto_send', 'Send test');
+          label('prontoListen', 'pair.pronto_listen', 'Listen for signal');
+          label('prontoNext', 'pair.pronto_next', 'Continue');
+
+          if (api.setTitle) {
+            api.setTitle(text('pair.pronto_title', 'Manual IR code entry'));
+          }
+
+          for (var tabIndex = 0; tabIndex < tabs.length; tabIndex += 1) {
+            (function (tab) {
+              tab.onclick = function () {
+                activate(tab.getAttribute('data-format'));
+              };
+            }(tabs[tabIndex]));
+          }
+
+          for (var entryIndex = 0; entryIndex < codeEntries.length; entryIndex += 1) {
+            codeEntries[entryIndex].oninput = function () {
+              invalidate(false);
+            };
+          }
+
+          var homeyInputs = document.getElementById('prontoPanelHomey').querySelectorAll('input');
+          for (var homeyIndex = 0; homeyIndex < homeyInputs.length; homeyIndex += 1) {
+            homeyInputs[homeyIndex].oninput = function () {
+              invalidate(false);
+            };
+          }
+
+          document.getElementById('prontoHexProtocol').onchange = function () {
+            invalidate(false);
+          };
+
+          var toggleRadios = view.querySelectorAll('input[name="prontoToggleMode"]');
+          for (var toggleIndex = 0; toggleIndex < toggleRadios.length; toggleIndex += 1) {
+            toggleRadios[toggleIndex].onchange = function () {
+              toggleSecond.className = toggleMode() === 'second' ? 'visible' : '';
+              invalidate(true);
+            };
+          }
+
+          document.getElementById('prontoToggleSecondFormat').onchange = function () {
+            invalidate(true);
+          };
+          document.getElementById('prontoToggleSecondCode').oninput = function () {
+            invalidate(true);
+          };
+
+          identifyBtn.onclick = function () {
+            prepare();
+          };
+
+          sendBtn.onclick = function () {
+            if (!prepared || !record) {
+              return;
+            }
+            sendBtn.disabled = true;
+            request('send_test', { repetitions: 10, toggleCount: 1 }, function () {
+              sendBtn.disabled = false;
+              showStatus(text('pair.pronto_sent', 'Test sent'), text('pair.pronto_sent_hint', 'The command was transmitted by Homey.'));
+            }, function (error) {
+              sendBtn.disabled = false;
+              showError(error);
+            });
+          };
+
+          listenBtn.onclick = function () {
+            if (listening || !prepared || !record) {
+              return;
+            }
+            listening = true;
+            listenBtn.disabled = true;
+            showStatus(text('pair.pronto_listening', 'Listening'), text('pair.pronto_listen_hint', 'Press the remote button toward Homey.'));
+            request('watch', null, function (result) {
+              listening = false;
+              listenBtn.disabled = false;
+              if (result && result.matched) {
+                if (result.toggleVariant) {
+                  showStatus(text('pair.pronto_toggle_match', 'Alternate toggle matched'), text('pair.pronto_toggle_match_hint', 'The command matches and the toggle bit is the alternate variant.'));
+                } else {
+                  showStatus(text('pair.pronto_exact_match', 'Exact signal matched'), text('pair.pronto_exact_match_hint', 'The received code is identical to the entered definition.'));
+                }
+              } else {
+                showStatus(text('pair.pronto_not_received', 'No matching signal received'), text('pair.pronto_not_received_hint', 'Try again and point the remote directly at Homey.'));
+              }
+            }, function (error) {
+              listening = false;
+              listenBtn.disabled = false;
+              showError(error);
+            });
+          };
+
+          api.on('watch_progress', function (data) {
+            if (!listening) {
+              return;
+            }
+            flashEntry(data.matched ? (data.toggleVariant ? 'toggle' : 'ok') : 'bad');
+            var received = protocolName(data.protocol) + ' (' + data.protocol + ') ' + data.payload;
+            if (data.matched) {
+              showStatus(
+                data.toggleVariant
+                  ? text('pair.pronto_toggle_match', 'Alternate toggle matched')
+                  : text('pair.pronto_exact_match', 'Exact signal matched'),
+                received
+              );
+            } else {
+              showStatus(text('pair.pronto_no_match', 'Received signal does not match'), received);
+            }
+          });
+
+          nextBtn.onclick = function () {
+            if (!prepared || !record) {
+              return;
+            }
+            nextBtn.disabled = true;
+            request('manual_done', null, function (next) {
+              try {
+                api.showView(next || 'icon');
+              } catch (error) {
+                nextBtn.disabled = false;
+                api.alert(String(error));
+              }
+            }, function (error) {
+              nextBtn.disabled = false;
+              showError(error);
+            });
+          };
+        }
+
+        function preventZoom() {
+          if (window.irNoZoomReady) {
+            return;
+          }
+          window.irNoZoomReady = true;
+          function block(event) {
+            if (event.preventDefault) {
+              event.preventDefault();
+            }
+          }
+          document.addEventListener('gesturestart', block, false);
+          document.addEventListener('gesturechange', block, false);
+          document.addEventListener('gestureend', block, false);
+          var options = false;
+          try {
+            var probe = Object.defineProperty({}, 'passive', {
+              get: function () {
+                options = { passive: false };
+                return false;
+              }
+            });
+            var noop = function () {};
+            window.addEventListener('irzoomprobe', noop, probe);
+            window.removeEventListener('irzoomprobe', noop, probe);
+          } catch (error) {
+            options = false;
+          }
+          document.addEventListener('touchmove', function (event) {
+            if (event.touches && event.touches.length > 1) {
+              block(event);
+            }
+          }, options);
+        }
+
+        function boot() {
+          if (typeof Homey !== 'undefined' && Homey) {
+            start(Homey);
+            return;
+          }
+          attempts += 1;
+          if (attempts < 100) {
+            setTimeout(boot, 50);
+          }
+        }
+
+        boot();
+      }());
+    </script>
+  </body>
+</html>

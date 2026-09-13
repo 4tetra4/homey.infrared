@@ -1,0 +1,1911 @@
+{
+  "id": "com.zperx.infrared",
+  "version": "0.0.3",
+  "sdk": 3,
+  "compatibility": ">=12.5.0",
+  "brandColor": "#B4182D",
+  "name": {
+    "en": "InfraRed Toolkit"
+  },
+  "description": {
+    "en": "Get your InfraRed to the next level"
+  },
+  "category": "tools",
+  "homepage": "https://www.youtube.com/@zperx",
+  "support": "https://community.homey.app/t/159528",
+  "bugs": {
+    "url": "https://github.com/4tetra4/homey.infrared/issues"
+  },
+  "source": "https://github.com/4tetra4/homey.infrared",
+  "homeyCommunityTopicId": 159528,
+  "author": {
+    "name": "ZperX"
+  },
+  "permissions": [
+    "homey:wireless:ir"
+  ],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "signals": {
+    "ir": {
+      "nec": {
+        "carrier": 38000,
+        "sof": [
+          9000,
+          4500
+        ],
+        "eof": [
+          560
+        ],
+        "words": [
+          [
+            560,
+            560
+          ],
+          [
+            560,
+            1690
+          ]
+        ],
+        "interval": 25000,
+        "sensitivity": 0,
+        "repetitions": 3,
+        "minimalLength": 32,
+        "maximalLength": 32
+      },
+      "sony": {
+        "carrier": 40000,
+        "sof": [
+          2400,
+          600
+        ],
+        "eof": [
+          600
+        ],
+        "words": [
+          [
+            600,
+            600
+          ],
+          [
+            1200,
+            600
+          ]
+        ],
+        "interval": 25000,
+        "sensitivity": 0,
+        "repetitions": 3,
+        "minimalLength": 12,
+        "maximalLength": 20
+      },
+      "samsung": {
+        "carrier": 38000,
+        "sof": [
+          4500,
+          4500
+        ],
+        "eof": [
+          560
+        ],
+        "words": [
+          [
+            560,
+            560
+          ],
+          [
+            560,
+            1690
+          ]
+        ],
+        "interval": 25000,
+        "sensitivity": 0,
+        "repetitions": 3,
+        "minimalLength": 32,
+        "maximalLength": 48
+      },
+      "jvc": {
+        "carrier": 38000,
+        "sof": [
+          8400,
+          4200
+        ],
+        "eof": [
+          525
+        ],
+        "words": [
+          [
+            525,
+            525
+          ],
+          [
+            525,
+            1575
+          ]
+        ],
+        "interval": 25000,
+        "sensitivity": 0,
+        "repetitions": 3,
+        "minimalLength": 16,
+        "maximalLength": 16
+      },
+      "panasonic": {
+        "carrier": 37000,
+        "sof": [
+          3500,
+          1750
+        ],
+        "eof": [
+          435
+        ],
+        "words": [
+          [
+            435,
+            435
+          ],
+          [
+            435,
+            1300
+          ]
+        ],
+        "interval": 25000,
+        "sensitivity": 0,
+        "repetitions": 3,
+        "minimalLength": 48,
+        "maximalLength": 48
+      },
+      "rc5": {
+        "carrier": 36000,
+        "sof": [
+          889
+        ],
+        "eof": [],
+        "words": [
+          [
+            889,
+            889
+          ],
+          [
+            889,
+            1778
+          ],
+          [
+            1778,
+            889
+          ],
+          [
+            1778,
+            1778
+          ]
+        ],
+        "interval": 32767,
+        "sensitivity": 0,
+        "repetitions": 3,
+        "minimalLength": 7,
+        "maximalLength": 13
+      },
+      "rc5x": {
+        "carrier": 36000,
+        "sof": [
+          1778
+        ],
+        "eof": [],
+        "words": [
+          [
+            889,
+            889
+          ],
+          [
+            889,
+            1778
+          ],
+          [
+            1778,
+            889
+          ],
+          [
+            1778,
+            1778
+          ]
+        ],
+        "interval": 32767,
+        "sensitivity": 0,
+        "repetitions": 3,
+        "minimalLength": 6,
+        "maximalLength": 12
+      },
+      "rc6_mode0": {
+        "carrier": 36000,
+        "sof": [
+          2666,
+          889,
+          444,
+          889,
+          444,
+          444,
+          444
+        ],
+        "eof": [],
+        "words": [
+          [
+            444,
+            444
+          ],
+          [
+            444,
+            889
+          ],
+          [
+            889,
+            444
+          ],
+          [
+            889,
+            889
+          ],
+          [
+            444,
+            1333
+          ],
+          [
+            889,
+            1333
+          ],
+          [
+            1333,
+            444
+          ],
+          [
+            1333,
+            889
+          ]
+        ],
+        "interval": 32767,
+        "sensitivity": 0,
+        "repetitions": 3,
+        "minimalLength": 9,
+        "maximalLength": 18
+      },
+      "rc6_mode6a": {
+        "carrier": 36000,
+        "sof": [
+          2666,
+          889,
+          444,
+          444,
+          444,
+          444,
+          444
+        ],
+        "eof": [],
+        "words": [
+          [
+            444,
+            444
+          ],
+          [
+            444,
+            889
+          ],
+          [
+            889,
+            444
+          ],
+          [
+            889,
+            889
+          ],
+          [
+            444,
+            1333
+          ],
+          [
+            889,
+            1333
+          ],
+          [
+            1333,
+            444
+          ],
+          [
+            1333,
+            889
+          ]
+        ],
+        "interval": 32767,
+        "sensitivity": 0,
+        "repetitions": 3,
+        "minimalLength": 13,
+        "maximalLength": 34
+      },
+      "generic": {
+        "carrier": 38000,
+        "sof": [
+          9000,
+          4500
+        ],
+        "eof": [
+          560
+        ],
+        "words": [
+          [
+            560,
+            560
+          ],
+          [
+            560,
+            1690
+          ]
+        ],
+        "interval": 25000,
+        "sensitivity": 0,
+        "repetitions": 3,
+        "minimalLength": 8,
+        "maximalLength": 128
+      }
+    }
+  },
+  "capabilities": {
+    "ir_icon": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/icon.svg"
+    },
+    "ir_power": {
+      "type": "boolean",
+      "title": {
+        "en": "Power"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/power.svg"
+    },
+    "ir_home": {
+      "type": "boolean",
+      "title": {
+        "en": "Home"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/home.svg"
+    },
+    "ir_ok": {
+      "type": "boolean",
+      "title": {
+        "en": "OK"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/OK.svg"
+    },
+    "ir_tv": {
+      "type": "boolean",
+      "title": {
+        "en": "TV"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/TV.svg"
+    },
+    "ir_aux": {
+      "type": "boolean",
+      "title": {
+        "en": "AUX"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/aux2.svg"
+    },
+    "ir_menu": {
+      "type": "boolean",
+      "title": {
+        "en": "Menu"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/menu.svg"
+    },
+    "ir_return": {
+      "type": "boolean",
+      "title": {
+        "en": "Back"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/return.svg"
+    },
+    "ir_play": {
+      "type": "boolean",
+      "title": {
+        "en": "Play"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/play.svg"
+    },
+    "ir_stop": {
+      "type": "boolean",
+      "title": {
+        "en": "Stop"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/stop.svg"
+    },
+    "ir_pause": {
+      "type": "boolean",
+      "title": {
+        "en": "Pause"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/pause.svg"
+    },
+    "ir_rec": {
+      "type": "boolean",
+      "title": {
+        "en": "Record"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/rec.svg"
+    },
+    "ir_fastbackward": {
+      "type": "boolean",
+      "title": {
+        "en": "Rewind"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/fastbackward.svg"
+    },
+    "ir_fastforward": {
+      "type": "boolean",
+      "title": {
+        "en": "Forward"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/fastforward.svg"
+    },
+    "ir_skip": {
+      "type": "boolean",
+      "title": {
+        "en": "Skip"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/skip.svg"
+    },
+    "ir_plus": {
+      "type": "boolean",
+      "title": {
+        "en": "Plus"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/plus.svg"
+    },
+    "ir_minus": {
+      "type": "boolean",
+      "title": {
+        "en": "Minus"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/minus.svg"
+    },
+    "ir_mute": {
+      "type": "boolean",
+      "title": {
+        "en": "Mute"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/mute.svg"
+    },
+    "ir_left": {
+      "type": "boolean",
+      "title": {
+        "en": "Left"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/left.svg"
+    },
+    "ir_right": {
+      "type": "boolean",
+      "title": {
+        "en": "Right"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/right.svg"
+    },
+    "ir_up": {
+      "type": "boolean",
+      "title": {
+        "en": "Up"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/up.svg"
+    },
+    "ir_down": {
+      "type": "boolean",
+      "title": {
+        "en": "Down"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/down.svg"
+    },
+    "ir_0": {
+      "type": "boolean",
+      "title": {
+        "en": "0"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/0.svg"
+    },
+    "ir_1": {
+      "type": "boolean",
+      "title": {
+        "en": "1"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/1.svg"
+    },
+    "ir_2": {
+      "type": "boolean",
+      "title": {
+        "en": "2"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/2.svg"
+    },
+    "ir_3": {
+      "type": "boolean",
+      "title": {
+        "en": "3"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/3.svg"
+    },
+    "ir_4": {
+      "type": "boolean",
+      "title": {
+        "en": "4"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/4.svg"
+    },
+    "ir_5": {
+      "type": "boolean",
+      "title": {
+        "en": "5"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/5.svg"
+    },
+    "ir_6": {
+      "type": "boolean",
+      "title": {
+        "en": "6"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/6.svg"
+    },
+    "ir_7": {
+      "type": "boolean",
+      "title": {
+        "en": "7"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/7.svg"
+    },
+    "ir_8": {
+      "type": "boolean",
+      "title": {
+        "en": "8"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/8.svg"
+    },
+    "ir_9": {
+      "type": "boolean",
+      "title": {
+        "en": "9"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/remote_icons/9.svg"
+    },
+    "ir_custom_1": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_1.svg"
+    },
+    "ir_custom_2": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_2.svg"
+    },
+    "ir_custom_3": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_3.svg"
+    },
+    "ir_custom_4": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_4.svg"
+    },
+    "ir_custom_5": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_5.svg"
+    },
+    "ir_custom_6": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_6.svg"
+    },
+    "ir_custom_7": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_7.svg"
+    },
+    "ir_custom_8": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_8.svg"
+    },
+    "ir_custom_9": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_9.svg"
+    },
+    "ir_custom_10": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_10.svg"
+    },
+    "ir_custom_11": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_11.svg"
+    },
+    "ir_custom_12": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_12.svg"
+    },
+    "ir_custom_13": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_13.svg"
+    },
+    "ir_custom_14": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_14.svg"
+    },
+    "ir_custom_15": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_15.svg"
+    },
+    "ir_custom_16": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_16.svg"
+    },
+    "ir_custom_17": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_17.svg"
+    },
+    "ir_custom_18": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_18.svg"
+    },
+    "ir_custom_19": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_19.svg"
+    },
+    "ir_custom_20": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_20.svg"
+    },
+    "ir_custom_21": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_21.svg"
+    },
+    "ir_custom_22": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_22.svg"
+    },
+    "ir_custom_23": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_23.svg"
+    },
+    "ir_custom_24": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_24.svg"
+    },
+    "ir_custom_25": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_25.svg"
+    },
+    "ir_custom_26": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_26.svg"
+    },
+    "ir_custom_27": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_27.svg"
+    },
+    "ir_custom_28": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_28.svg"
+    },
+    "ir_custom_29": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_29.svg"
+    },
+    "ir_custom_30": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_30.svg"
+    },
+    "ir_custom_31": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_31.svg"
+    },
+    "ir_custom_32": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_32.svg"
+    },
+    "ir_custom_33": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_33.svg"
+    },
+    "ir_custom_34": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_34.svg"
+    },
+    "ir_custom_35": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_35.svg"
+    },
+    "ir_custom_36": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_36.svg"
+    },
+    "ir_custom_37": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_37.svg"
+    },
+    "ir_custom_38": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_38.svg"
+    },
+    "ir_custom_39": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_39.svg"
+    },
+    "ir_custom_40": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_40.svg"
+    },
+    "ir_custom_41": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_41.svg"
+    },
+    "ir_custom_42": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_42.svg"
+    },
+    "ir_custom_43": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_43.svg"
+    },
+    "ir_custom_44": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_44.svg"
+    },
+    "ir_custom_45": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_45.svg"
+    },
+    "ir_custom_46": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_46.svg"
+    },
+    "ir_custom_47": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_47.svg"
+    },
+    "ir_custom_48": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_48.svg"
+    },
+    "ir_custom_49": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_49.svg"
+    },
+    "ir_custom_50": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_50.svg"
+    },
+    "ir_custom_51": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_51.svg"
+    },
+    "ir_custom_52": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_52.svg"
+    },
+    "ir_custom_53": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_53.svg"
+    },
+    "ir_custom_54": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_54.svg"
+    },
+    "ir_custom_55": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_55.svg"
+    },
+    "ir_custom_56": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_56.svg"
+    },
+    "ir_custom_57": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_57.svg"
+    },
+    "ir_custom_58": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_58.svg"
+    },
+    "ir_custom_59": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_59.svg"
+    },
+    "ir_custom_60": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_60.svg"
+    },
+    "ir_custom_61": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_61.svg"
+    },
+    "ir_custom_62": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_62.svg"
+    },
+    "ir_custom_63": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_63.svg"
+    },
+    "ir_custom_64": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_64.svg"
+    },
+    "ir_custom_65": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_65.svg"
+    },
+    "ir_custom_66": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_66.svg"
+    },
+    "ir_custom_67": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_67.svg"
+    },
+    "ir_custom_68": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_68.svg"
+    },
+    "ir_custom_69": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_69.svg"
+    },
+    "ir_custom_70": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_70.svg"
+    },
+    "ir_custom_71": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_71.svg"
+    },
+    "ir_custom_72": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_72.svg"
+    },
+    "ir_custom_73": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_73.svg"
+    },
+    "ir_custom_74": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_74.svg"
+    },
+    "ir_custom_75": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_75.svg"
+    },
+    "ir_custom_76": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_76.svg"
+    },
+    "ir_custom_77": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_77.svg"
+    },
+    "ir_custom_78": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_78.svg"
+    },
+    "ir_custom_79": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_79.svg"
+    },
+    "ir_custom_80": {
+      "type": "boolean",
+      "title": {
+        "en": "Command"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/userdata/command_icons/custom_80.svg"
+    }
+  },
+  "flow": {
+    "triggers": [
+      {
+        "id": "any_ir_received",
+        "title": {
+          "en": "Any IR signal received"
+        },
+        "titleFormatted": {
+          "en": "Any IR signal received with sensitivity [[sensitivity]]"
+        },
+        "hint": {
+          "en": "Triggers when Homey receives an infrared signal. Sensitivity has a permitted range of 0.0 to 0.5. A value of 0.0 is strictest, 0.5 is most lenient and 0.4 is the default. Below 0.3, signals only caught by the generic profile are ignored."
+        },
+        "args": [
+          {
+            "name": "sensitivity",
+            "type": "dropdown",
+            "title": {
+              "en": "Sensitivity, permitted range 0.0 to 0.5"
+            },
+            "values": [
+              {
+                "id": "0.0",
+                "title": {
+                  "en": "0.0, strictest minimum"
+                }
+              },
+              {
+                "id": "0.1",
+                "title": {
+                  "en": "0.1"
+                }
+              },
+              {
+                "id": "0.2",
+                "title": {
+                  "en": "0.2"
+                }
+              },
+              {
+                "id": "0.3",
+                "title": {
+                  "en": "0.3"
+                }
+              },
+              {
+                "id": "0.4",
+                "title": {
+                  "en": "0.4, default"
+                }
+              },
+              {
+                "id": "0.5",
+                "title": {
+                  "en": "0.5, most lenient maximum"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ir_signal_received",
+        "title": {
+          "en": "IR signal received"
+        },
+        "titleFormatted": {
+          "en": "IR command [[command]] received with sensitivity [[sensitivity]]"
+        },
+        "hint": {
+          "en": "Triggers when Homey receives the IR command stored on this device. Sensitivity has a permitted range of 0.0 to 0.5. A value of 0.0 only accepts the exact stored code from the same protocol, 0.5 is most lenient and 0.3 is the default. The RC5 and RC6 toggle bit never counts as a difference."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=ir_signal"
+          },
+          {
+            "name": "command",
+            "type": "autocomplete",
+            "title": {
+              "en": "Command"
+            },
+            "placeholder": {
+              "en": "Select a command"
+            }
+          },
+          {
+            "name": "sensitivity",
+            "type": "dropdown",
+            "title": {
+              "en": "Sensitivity, permitted range 0.0 to 0.5"
+            },
+            "values": [
+              {
+                "id": "0.0",
+                "title": {
+                  "en": "0.0, exact match minimum"
+                }
+              },
+              {
+                "id": "0.1",
+                "title": {
+                  "en": "0.1"
+                }
+              },
+              {
+                "id": "0.2",
+                "title": {
+                  "en": "0.2"
+                }
+              },
+              {
+                "id": "0.3",
+                "title": {
+                  "en": "0.3, default"
+                }
+              },
+              {
+                "id": "0.4",
+                "title": {
+                  "en": "0.4"
+                }
+              },
+              {
+                "id": "0.5",
+                "title": {
+                  "en": "0.5, most lenient maximum"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "send_code",
+        "title": {
+          "en": "Send code"
+        },
+        "titleFormatted": {
+          "en": "Send [[code_type]] code [[code]] with [[repeat]] repetitions"
+        },
+        "hint": {
+          "en": "Sends any supported infrared code. Repetitions default to 10 and use a permitted range of 1 to 255. For alternating RC5 or RC6 toggle frames, use the RC5 or RC6 action card."
+        },
+        "args": [
+          {
+            "name": "code_type",
+            "type": "dropdown",
+            "title": {
+              "en": "Code type"
+            },
+            "values": [
+              {
+                "id": "prontohex",
+                "title": {
+                  "en": "Pronto Hex"
+                }
+              }
+            ]
+          },
+          {
+            "name": "code",
+            "type": "text",
+            "title": {
+              "en": "Code"
+            },
+            "placeholder": {
+              "en": "0000 0098 0000 000A 0044 0022 ..."
+            }
+          },
+          {
+            "name": "repeat",
+            "type": "number",
+            "required": false,
+            "title": {
+              "en": "Repetitions, 1 to 255"
+            },
+            "placeholder": {
+              "en": "10, default"
+            },
+            "min": 1,
+            "max": 255,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "send_code_toggle",
+        "title": {
+          "en": "Send RC5 or RC6 code"
+        },
+        "titleFormatted": {
+          "en": "Send [[code_type]] code [[code]] with [[repeat]] repetitions for [[toggle]] toggle frames"
+        },
+        "hint": {
+          "en": "Only accepts an RC5 or RC6 code with a recognised toggle bit. Repetitions default to 10 for each frame. Toggle count defaults to 1. A toggle count of 4 sends toggle 0, toggle 1, toggle 0 and toggle 1."
+        },
+        "args": [
+          {
+            "name": "code_type",
+            "type": "dropdown",
+            "title": {
+              "en": "Code type"
+            },
+            "values": [
+              {
+                "id": "prontohex",
+                "title": {
+                  "en": "Pronto Hex"
+                }
+              }
+            ]
+          },
+          {
+            "name": "code",
+            "type": "text",
+            "title": {
+              "en": "Code"
+            },
+            "placeholder": {
+              "en": "0000 0098 0000 000A 0044 0022 ..."
+            }
+          },
+          {
+            "name": "repeat",
+            "type": "number",
+            "required": false,
+            "title": {
+              "en": "Repetitions, 1 to 255"
+            },
+            "placeholder": {
+              "en": "10, default"
+            },
+            "min": 1,
+            "max": 255,
+            "step": 1
+          },
+          {
+            "name": "toggle",
+            "type": "number",
+            "required": false,
+            "title": {
+              "en": "Toggle count, 1 to 255"
+            },
+            "placeholder": {
+              "en": "1, default"
+            },
+            "min": 1,
+            "max": 255,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "send_stored",
+        "title": {
+          "en": "Send stored code"
+        },
+        "titleFormatted": {
+          "en": "Send [[command]] with [[repeat]] repetitions"
+        },
+        "hint": {
+          "en": "Sends a stored command. Repetitions default to 10 and use a permitted range of 1 to 255. For alternating RC5 or RC6 toggle frames, use the stored RC5 or RC6 action card."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=ir_signal"
+          },
+          {
+            "name": "command",
+            "type": "autocomplete",
+            "title": {
+              "en": "Command"
+            },
+            "placeholder": {
+              "en": "Select a command"
+            }
+          },
+          {
+            "name": "repeat",
+            "type": "number",
+            "required": false,
+            "title": {
+              "en": "Repetitions, 1 to 255"
+            },
+            "placeholder": {
+              "en": "10, default"
+            },
+            "min": 1,
+            "max": 255,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "send_stored_toggle",
+        "title": {
+          "en": "Send stored RC5 or RC6 code"
+        },
+        "titleFormatted": {
+          "en": "Send [[command]] with [[repeat]] repetitions for [[toggle]] toggle frames"
+        },
+        "hint": {
+          "en": "Only lists stored RC5 or RC6 commands with a recognised toggle bit. Repetitions default to 10 for each frame. Toggle count defaults to 1. A toggle count of 4 sends toggle 0, toggle 1, toggle 0 and toggle 1."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=ir_signal"
+          },
+          {
+            "name": "command",
+            "type": "autocomplete",
+            "title": {
+              "en": "Command"
+            },
+            "placeholder": {
+              "en": "Select a command"
+            }
+          },
+          {
+            "name": "repeat",
+            "type": "number",
+            "required": false,
+            "title": {
+              "en": "Repetitions, 1 to 255"
+            },
+            "placeholder": {
+              "en": "10, default"
+            },
+            "min": 1,
+            "max": 255,
+            "step": 1
+          },
+          {
+            "name": "toggle",
+            "type": "number",
+            "required": false,
+            "title": {
+              "en": "Toggle count, 1 to 255"
+            },
+            "placeholder": {
+              "en": "1, default"
+            },
+            "min": 1,
+            "max": 255,
+            "step": 1
+          }
+        ]
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "id": "ir_signal",
+      "name": {
+        "en": "IR signal"
+      },
+      "class": "remote",
+      "capabilities": [
+        "button",
+        "onoff"
+      ],
+      "images": {
+        "small": "/drivers/ir_signal/assets/images/small.png",
+        "large": "/drivers/ir_signal/assets/images/large.png"
+      },
+      "settings": [
+        {
+          "id": "learn_sensitivity",
+          "type": "number",
+          "label": {
+            "en": "IR recording sensitivity, 0 to 0.5"
+          },
+          "hint": {
+            "en": "Used while recording a signal. 0 requires two presses of the same button to match exactly, 0.5 accepts the most difference. The default is 0."
+          },
+          "value": 0,
+          "attr": {
+            "min": 0,
+            "max": 0.5,
+            "step": 0.05
+          }
+        }
+      ],
+      "pair": [
+        {
+          "id": "method"
+        },
+        {
+          "id": "scope"
+        },
+        {
+          "id": "learn"
+        },
+        {
+          "id": "pronto"
+        },
+        {
+          "id": "button"
+        },
+        {
+          "id": "more"
+        },
+        {
+          "id": "onoff"
+        },
+        {
+          "id": "icon"
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          },
+          "options": {
+            "singular": true
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "edit"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no" />
+    <style>
+      html {
+        -webkit-text-size-adjust: 100%;
+        touch-action: pan-y;
+        overflow-y: auto;
+      }
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+      }
+      #irLearnView {
+        box-sizing: border-box;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #1c1c1e;
+        touch-action: pan-y;
+      }
+      #irLearnView * {
+        box-sizing: border-box;
+      }
+      #irLearnView .card {
+        background: #ffffff;
+        border-radius: 14px;
+        margin: 0 0 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+      }
+      #irLearnView .card.flashOk {
+        animation: irLearnFlashOk 0.55s ease-out;
+      }
+      #irLearnView .card.flashToggle {
+        animation: irLearnFlashToggle 0.55s ease-out;
+      }
+      #irLearnView .card.flashBad {
+        animation: irLearnFlashBad 0.55s ease-out;
+      }
+      @keyframes irLearnFlashOk {
+        0% {
+          background-color: #87E39A;
+        }
+        45% {
+          background-color: #87E39A;
+        }
+        100% {
+          background-color: #ffffff;
+        }
+      }
+      @keyframes irLearnFlashToggle {
+        0% {
+          background-color: #5FC4B4;
+        }
+        45% {
+          background-color: #5FC4B4;
+        }
+        100% {
+          background-color: #ffffff;
+        }
+      }
+      @keyframes irLearnFlashBad {
+        0% {
+          background-color: #ef9aa4;
+        }
+        45% {
+          background-color: #ef9aa4;
+        }
+        100% {
+          background-color: #ffffff;
+        }
+      }
+      #irLearnView .cardHead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px 16px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irLearnView .cardHeadTitle {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1c1c1e;
+      }
+      #irLearnView .chev {
+        flex: 0 0 auto;
+        margin-left: 10px;
+        width: 9px;
+        height: 9px;
+        border-right: 2px solid #a0a0a5;
+        border-bottom: 2px solid #a0a0a5;
+        transform: rotate(45deg);
+        transition: transform 0.15s ease;
+      }
+      #irLearnView .open > .cardHead .chev,
+      #irLearnView .open > .subHead .chev {
+        transform: rotate(225deg);
+      }
+      #irLearnView .cardBody {
+        display: none;
+        padding: 0 16px 14px;
+        border-top: 1px solid #f0f0f3;
+      }
+      #irLearnView .card.open .cardBody {
+        display: block;
+      }
+      #irLearnView .sub {
+        border-bottom: 1px solid #f0f0f3;
+      }
+      #irLearnView .sub.last {
+        border-bottom: 0;
+      }
+      #irLearnView .subHead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irLearnView .subHead.static {
+        cursor: default;
+      }
+      #irLearnView .subHeadTitle {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1c1c1e;
+      }
+      #irLearnView .subBody {
+        display: none;
+        padding: 0 0 12px;
+      }
+      #irLearnView .sub.open .subBody,
+      #irLearnView .subBody.static {
+        display: block;
+      }
+      #irLearnView .filterGrid {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      #irLearnView .filterPill {
+        display: inline-flex;
+        width: auto;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        padding: 5px 9px;
+        border: 1.5px solid #e3e3e8;
+        border-radius: 999px;
+        background: #fff;
+        color: #6b6b70;
+        font-size: 13px;
+        font-family: inherit;
+        line-height: 1.2;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irLearnView .filterPill:active {
+        transform: scale(0.96);
+      }
+      #irLearnView .filterPill.on {
+        background: #b4182d;
+        border-color: #b4182d;
+        color: #fff;
+      }
+      #irLearnView .statusRow {
+        display: flex;
+        align-items: center;
+        padding: 15px 16px 0;
+        font-size: 15px;
+      }
+      #irLearnView #learnPulse {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        flex: 0 0 auto;
+        margin-right: 11px;
+        border-radius: 50%;
+        background: #b4182d;
+        opacity: 0.35;
+      }
+      #irLearnView #learnPulse.hit {
+        animation: irLearnPulseHit 0.5s ease-out;
+      }
+      @keyframes irLearnPulseHit {
+        0% {
+          opacity: 1;
+          box-shadow: 0 0 0 0 rgba(180, 24, 45, 0.5);
+        }
+        100% {
+          opacity: 0.35;
+          box-shadow: 0 0 0 14px rgba(180, 24, 45, 0);
+        }
+      }
+      #irLearnView .sectionLabel {
+        padding: 14px 16px 6px;
+        color: #6b6b70;
+        font-size: 13px;
+      }
+      #irLearnView #learnSignalBox {
+        margin: 0 16px 16px;
+        padding: 11px;
+        border-radius: 9px;
+        background: #f5f5f7;
+        color: #1c1c1e;
+        font-family: monospace;
+        font-size: 12px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      #irLearnView #learnSignalBox.empty {
+        color: #8e8e93;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      #irLearnView .advHeader {
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #irLearnView .advGrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 12px;
+        margin-bottom: 10px;
+      }
+      #irLearnView .advCell {
+        font-size: 13px;
+      }
+      #irLearnView .advCell span,
+      #irLearnView .advHex span {
+        color: #6b6b70;
+      }
+      #irLearnView .advHex {
+        margin: 8px 0;
+        color: #1c1c1e;
+        font-family: monospace;
+        font-size: 12px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      #irLearnView .advWave {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+        background: #f5f5f7;
+      }
+      #irLearnView .advEmpty {
+        margin: 0;
+        color: #8e8e93;
+        font-size: 13px;
+      }
+      #irLearnView .advLabel {
+        display: block;
+        margin-bottom: 6px;
+        color: #6b6b70;
+        font-size: 13px;
+      }
+      #irLearnView .advNumber {
+        display: block;
+        width: 100%;
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        border: 1px solid #d8d8dc;
+        border-radius: 10px;
+        background: #fff;
+        color: #1c1c1e;
+        font-size: 15px;
+        font-family: inherit;
+      }
+      #irLearnView .advSendRow {
+        display: flex;
+        gap: 16px;
+      }
+      #irLearnView .advSendField {
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 160px;
+      }
+      #irLearnView .advSendField .advNumber {
+        width: 64px;
+        margin: 0;
+        padding: 8px 6px;
+        text-align: center;
+      }
+      #irLearnView .advNote {
+        margin: 2px 0 0;
+        color: #6b6b70;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      #irLearnView .counter {
+        margin: 2px 4px 12px;
+        color: #6b6b70;
+        font-size: 13px;
+        line-height: 1.4;
+        text-align: center;
+      }
+      #irLearnView button {
+        display: block;
+        width: 100%;
+        margin: 7px 0;
+        padding: 13px;
+        border: 0;
+        border-radius: 12px;
+        font-size: 16px;
+        font-family: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #irLearnView #learnUseBtn {
+        background: #b4182d;
+        color: #fff;
+      }
+      #irLearnView #learnSendBtn,
+      #irLearnView #learnAgainBtn {
+        background: #1c1c1e;
+        color: #fff;
+      }
+      #irLearnView #learnStopBtn,
+      #irLearnView #learnBackBtn {
+        background: #e8e8ed;
+        color: #1c1c1e;
+      }
+      #irLearnView button:disabled {
+        cursor: default;
+        opacity: 0.45;
+      }
+      #irLearnView #learnDoneText {
+        margin: 2px 4px 10px;
+        color: #6b6b70;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      #irLearnView #learnToggleToast {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        z-index: 1000;
+        width: calc(100% - 48px);
+        max-width: 320px;
+        padding: 14px 18px;
+        border-radius: 14px;
+        background: rgba(28, 28, 30, 0.94);
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.4;
+        text-align: center;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, -50%) scale(0.96);
+      }
+      #irLearnView #learnToggleToast.show {
+        animation: irLearnToggleToast 1.5s ease both;
+      }
+      @keyframes irLearnToggleToast {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.96);
+        }
+        12%,
+        82% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.98);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="irLearnView">
+      <div class="card" id="learnAdvancedCard">
+        <div class="cardHead" id="learnAdvancedHead">
+          <span class="cardHeadTitle" id="learnAdvancedTitle">Advanced</span>
+          <span class="chev"></span>
+        </div>
+        <div class="cardBody">
+          <div class="sub" id="learnListenSection">
+            <div class="subHead" id="learnListenHead">
+              <span class="subHeadTitle" id="learnListenTitle">Listen to</span>
+              <span class="chev"></span>
+            </div>
+            <div class="subBody">
+              <div class="filterGrid" id="learnFilterGrid"></div>
+            </div>
+          </div>
+          <div class="sub" id="learnSendSection">
+            <div class="subHead" id="learnSendHead">
+              <span class="subHeadTitle" id="learnSendTitle">Repeat and toggle</span>
+              <span class="chev"></span>
+            </div>
+            <div class="subBody">
+              <div class="advSendRow">
+                <div class="advSendField">
+                  <label class="advLabel" for="learnSendRepeat" id="learnSendRepeatLabel"></label>
+                  <input class="advNumber" type="number" id="learnSendRepeat" min="1" max="255" step="1" value="5" />
+                </div>
+                <div class="advSendField">
+                  <label class="advLabel" for="learnSendToggle" id="learnSendToggleLabel"></label>
+                  <input class="advNumber" type="number" id="learnSendToggle" min="1" max="255" step="1" value="1" />
+                </div>
+              </div>
+              <p class="advNote" id="learnSendHint"></p>
+            </div>
+          </div>
+          <div class="sub last">
+            <div class="subHead static">
+              <span class="subHeadTitle" id="learnGraphTitle">Pulse graph and timing data</span>
+            </div>
+            <div class="subBody static" id="learnGraphBody">
+              <p class="advEmpty" id="learnGraphEmpty">No signal yet</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="learnSignalCard">
+        <div class="statusRow">
+          <span id="learnPulse"></span>
+          <span id="learnStatusText">Listening for infrared</span>
+        </div>
+        <div class="sectionLabel" id="learnSignalLabel">Received signal</div>
+        <div id="learnSignalBox" class="empty">No signal yet</div>
+      </div>
+
+      <p class="counter" id="learnCounter" style="display: none;"></p>
+
+      <div id="learnLiveRow">
+        <button id="learnUseBtn" type="button" disabled>Use this signal</button>
+        <button id="learnSendBtn" type="button" disabled>Send command</button>
+        <button id="learnStopBtn" type="button">Stop listening</button>
+      </div>
+      <div id="learnDoneRow" style="display: none;">
+        <p id="learnDoneText"></p>
+        <button id="learnAgainBtn" type="button">Listen again</button>
+        <button id="learnBackBtn" type="button">Back</button>
+      </div>
+      <div id="learnToggleToast" role="status"></div>
+    </div>
+    <script type="application/javascript">
+      (function () {
+        var started = false;
+        var attempts = 0;
+
+        function start(api) {
+          if (started) {
+            return;
+          }
+          started = true;
+
+          preventZoom();
+
+          var view = document.getElementById('irLearnView');
+          var advancedCard = document.getElementById('learnAdvancedCard');
+          var advancedHead = document.getElementById('learnAdvancedHead');
+          var listenSection = document.getElementById('learnListenSection');
+          var listenHead = document.getElementById('learnListenHead');
+          var sendSection = document.getElementById('learnSendSection');
+          var sendHead = document.getElementById('learnSendHead');
+          var sendRepeatInput = document.getElementById('learnSendRepeat');
+          var sendToggleInput = document.getElementById('learnSendToggle');
+          var filterGrid = document.getElementById('learnFilterGrid');
+          var graphBody = document.getElementById('learnGraphBody');
+          var signalCard = document.getElementById('learnSignalCard');
+          var signalBox = document.getElementById('learnSignalBox');
+          var statusText = document.getElementById('learnStatusText');
+          var pulse = document.getElementById('learnPulse');
+          var counter = document.getElementById('learnCounter');
+          var liveRow = document.getElementById('learnLiveRow');
+          var doneRow = document.getElementById('learnDoneRow');
+          var doneText = document.getElementById('learnDoneText');
+          var useBtn = document.getElementById('learnUseBtn');
+          var sendBtn = document.getElementById('learnSendBtn');
+          var stopBtn = document.getElementById('learnStopBtn');
+          var againBtn = document.getElementById('learnAgainBtn');
+          var backBtn = document.getElementById('learnBackBtn');
+          var toggleToast = document.getElementById('learnToggleToast');
+
+          var lastData = null;
+          var families = [];
+          var selected = [];
+          var filterLoaded = false;
+          var groups = [];
+          var totalSignals = 0;
+          var lastCanUse = false;
+          var graphDirty = false;
+          var wasVisible = true;
+
+          function text(key, fallback) {
+            try {
+              return api.__(key) || fallback;
+            } catch (error) {
+              return fallback;
+            }
+          }
+
+          function request(event, data, success, failure) {
+            var finished = false;
+            function complete(error, result) {
+              if (finished) {
+                return;
+              }
+              finished = true;
+              if (error) {
+                failure(error);
+              } else {
+                success(result);
+              }
+            }
+            try {
+              var result = api.emit(event, data, complete);
+              if (result && typeof result.then === 'function') {
+                result.then(function (value) {
+                  complete(null, value);
+                }, complete);
+              }
+            } catch (error) {
+              complete(error);
+            }
+          }
+
+          function bitsOf(value) {
+            return String(value || '').replace(/[^01]/g, '');
+          }
+
+          function clampCount(value) {
+            var number = parseInt(value, 10);
+            if (isNaN(number) || number < 1) {
+              return 1;
+            }
+            if (number > 255) {
+              return 255;
+            }
+            return number;
+          }
+
+          function applySendPlan(repetitions, toggleCount) {
+            var repeatValue = clampCount(repetitions === undefined || repetitions === null ? 5 : repetitions);
+            var toggleValue = clampCount(toggleCount === undefined || toggleCount === null ? 1 : toggleCount);
+            sendRepeatInput.value = String(repeatValue);
+            sendToggleInput.value = String(toggleValue);
+            return { repetitions: repeatValue, toggleCount: toggleValue };
+          }
+
+          function sendPlan() {
+            return {
+              repetitions: clampCount(sendRepeatInput.value),
+              toggleCount: clampCount(sendToggleInput.value)
+            };
+          }
+
+          function saveSendPlan() {
+            var plan = applySendPlan(sendPlan().repetitions, sendPlan().toggleCount);
+            request('set_send_defaults', plan, function () {}, function () {});
+            return plan;
+          }
+
+          function protocolName(protocol) {
+            return text('pair.protocol_' + protocol, protocol ? protocol.toUpperCase() : 'Unknown');
+          }
+
+          function pulseFlash() {
+            pulse.className = '';
+            void pulse.offsetWidth;
+            pulse.className = 'hit';
+          }
+
+          function flashCards(kind) {
+            var cards = [advancedCard, signalCard];
+            var flashClass = kind === 'bad' ? ' flashBad' : (kind === 'toggle' ? ' flashToggle' : ' flashOk');
+            for (var i = 0; i < cards.length; i += 1) {
+              var base = cards[i] === advancedCard && advancedCard.className.indexOf('open') !== -1 ? 'card open' : 'card';
+              cards[i].className = base;
+              void cards[i].offsetWidth;
+              cards[i].className = base + flashClass;
+            }
+          }
+
+          function showToggleToast() {
+            toggleToast.textContent = text('pair.learn_toggle_prompt', 'Toggle code detected. Press the same button again.');
+            toggleToast.className = '';
+            void toggleToast.offsetWidth;
+            toggleToast.className = 'show';
+          }
+
+          function isOpen(element) {
+            return element.className.indexOf('open') !== -1;
+          }
+
+          function setOpen(element, base, open) {
+            element.className = open ? base + ' open' : base;
+          }
+
+          function familyLabel(family) {
+            return text('pair.family_' + family.id, family.label);
+          }
+
+          function pushFilter() {
+            request('set_learn_filter', { families: selected.slice() }, function () {}, function (error) {
+              api.alert((error && error.message) || String(error));
+            });
+          }
+
+          function renderFilter() {
+            filterGrid.innerHTML = '';
+            families.forEach(function (family) {
+              var pill = document.createElement('button');
+              pill.type = 'button';
+              pill.className = selected.indexOf(family.id) === -1 ? 'filterPill' : 'filterPill on';
+              pill.textContent = familyLabel(family);
+              pill.onclick = function () {
+                if (selected.indexOf(family.id) === -1) {
+                  selected.push(family.id);
+                } else {
+                  if (selected.length <= 1) {
+                    return;
+                  }
+                  selected = selected.filter(function (id) {
+                    return id !== family.id;
+                  });
+                }
+                renderFilter();
+                pushFilter();
+              };
+              filterGrid.appendChild(pill);
+            });
+          }
+
+          function renderSignal(data) {
+            signalBox.className = '';
+            signalBox.innerHTML = '';
+            var lines = [
+              protocolName(data.protocol) + ' (' + data.protocol + ')',
+              data.detail || '',
+              text('pair.learn_carrier', 'Carrier') + ': ' + data.carrier + ' Hz',
+              data.payload,
+              data.pronto
+            ];
+            for (var i = 0; i < lines.length; i += 1) {
+              if (lines[i]) {
+                var line = document.createElement('div');
+                line.textContent = lines[i];
+                signalBox.appendChild(line);
+              }
+            }
+          }
+
+          function timingStats(timings) {
+            var pulses = [];
+            var gaps = [];
+            for (var i = 0; i < timings.length; i += 1) {
+              if (i % 2 === 0) {
+                pulses.push(timings[i]);
+              } else {
+                gaps.push(timings[i]);
+              }
+            }
+            function minimum(values) {
+              return values.length ? Math.min.apply(Math, values) : 0;
+            }
+            function maximum(values) {
+              return values.length ? Math.max.apply(Math, values) : 0;
+            }
+            return {
+              pulses: pulses.length,
+              gaps: gaps.length,
+              minPulse: minimum(pulses),
+              maxPulse: maximum(pulses),
+              minGap: minimum(gaps),
+              maxGap: maximum(gaps)
+            };
+          }
+
+          function waveformSvg(timings) {
+            if (!timings.length) {
+              return '';
+            }
+            var total = 0;
+            for (var i = 0; i < timings.length; i += 1) {
+              total += Number(timings[i]) || 0;
+            }
+            if (!total) {
+              return '';
+            }
+            var width = 680;
+            var height = 140;
+            var left = 10;
+            var right = 10;
+            var top = 12;
+            var bottom = 28;
+            var low = height - bottom;
+            var plotWidth = width - left - right;
+            var path = 'M ' + left + ' ' + low + ' L ' + left + ' ' + top;
+            var x = left;
+            for (var j = 0; j < timings.length; j += 1) {
+              var level = j % 2 === 0 ? top : low;
+              x += (Number(timings[j]) || 0) / total * plotWidth;
+              path += ' L ' + x.toFixed(2) + ' ' + level;
+              if (j < timings.length - 1) {
+                path += ' L ' + x.toFixed(2) + ' ' + ((j + 1) % 2 === 0 ? top : low);
+              }
+            }
+            path += ' L ' + x.toFixed(2) + ' ' + low + ' Z';
+            return '<svg class="advWave" viewBox="0 0 ' + width + ' ' + height + '" xmlns="http://www.w3.org/2000/svg"><path d="' + path + '" fill="#B4182D"></path><line x1="' + left + '" y1="' + low + '" x2="' + (width - right) + '" y2="' + low + '" stroke="#d8d8dc"></line><text x="' + left + '" y="' + (height - 8) + '" font-size="11" fill="#6b6b70">0</text><text x="' + (width - right) + '" y="' + (height - 8) + '" font-size="11" fill="#6b6b70" text-anchor="end">' + (total / 1000).toFixed(1) + ' ms</text></svg>';
+          }
+
+          function bitsToHex(payload) {
+            var bits = bitsOf(payload);
+            if (!bits.length) {
+              return '';
+            }
+            while (bits.length % 4 !== 0) {
+              bits = '0' + bits;
+            }
+            var output = '';
+            for (var i = 0; i < bits.length; i += 4) {
+              output += parseInt(bits.slice(i, i + 4), 2).toString(16).toUpperCase();
+            }
+            return output;
+          }
+
+          function cell(label, value) {
+            return '<div class="advCell"><span>' + label + ':</span> ' + value + '</div>';
+          }
+
+          function renderGraph() {
+            graphDirty = false;
+            graphBody.innerHTML = '';
+            if (!lastData) {
+              var empty = document.createElement('p');
+              empty.className = 'advEmpty';
+              empty.textContent = text('pair.learn_no_signal', 'No signal yet');
+              graphBody.appendChild(empty);
+              return;
+            }
+            var data = lastData;
+            var timings = Array.isArray(data.timings) ? data.timings : [];
+            var stats = timingStats(timings);
+            var header = document.createElement('div');
+            header.className = 'advHeader';
+            header.textContent = protocolName(data.protocol) + ' (' + data.protocol + ')' + (data.signal && data.signal !== data.protocol ? ', ' + text('pair.adv_profile', 'profile') + ' ' + data.signal : '');
+            graphBody.appendChild(header);
+            var grid = document.createElement('div');
+            grid.className = 'advGrid';
+            grid.innerHTML = cell(text('pair.adv_carrier', 'Carrier'), data.carrier + ' Hz') +
+              cell(text('pair.adv_bits', 'Bits'), bitsOf(data.payload).length) +
+              cell(text('pair.adv_pulses', 'Pulses'), stats.pulses) +
+              cell(text('pair.adv_gaps', 'Gaps'), stats.gaps) +
+              cell(text('pair.adv_min_pulse', 'Min pulse'), stats.minPulse + ' us') +
+              cell(text('pair.adv_max_pulse', 'Max pulse'), stats.maxPulse + ' us') +
+              cell(text('pair.adv_min_gap', 'Min gap'), stats.minGap + ' us') +
+              cell(text('pair.adv_max_gap', 'Max gap'), stats.maxGap + ' us');
+            graphBody.appendChild(grid);
+            var hex = document.createElement('div');
+            hex.className = 'advHex';
+            hex.innerHTML = '<span>' + text('pair.adv_hex', 'HEX') + ':</span> ' + bitsToHex(data.payload);
+            graphBody.appendChild(hex);
+            graphBody.insertAdjacentHTML('beforeend', waveformSvg(timings));
+          }
+
+          function matchPayloadOf(data) {
+            return bitsOf(data.matchPayload) || bitsOf(data.payload);
+          }
+
+          function sameSignal(group, data) {
+            return group.protocol === data.protocol && group.payload === matchPayloadOf(data);
+          }
+
+          function bestCount() {
+            var best = 0;
+            for (var i = 0; i < groups.length; i += 1) {
+              if (groups[i].count > best) {
+                best = groups[i].count;
+              }
+            }
+            return best;
+          }
+
+          function countSignal(data) {
+            var group = null;
+            for (var i = 0; i < groups.length; i += 1) {
+              if (sameSignal(groups[i], data)) {
+                group = groups[i];
+                break;
+              }
+            }
+            if (!group) {
+              group = {
+                protocol: data.protocol,
+                payload: matchPayloadOf(data),
+                count: 0
+              };
+              groups.push(group);
+            }
+            group.count += 1;
+            totalSignals += 1;
+            return group;
+          }
+
+          function renderCounter() {
+            if (!totalSignals) {
+              counter.style.display = 'none';
+              counter.textContent = '';
+              return;
+            }
+            counter.style.display = 'block';
+            counter.textContent = bestCount() + ' ' + text('pair.learn_match_of', 'of') + ' ' + totalSignals + ' ' +
+              text('pair.learn_match_signals', 'received signals match');
+          }
+
+          function resetCapture() {
+            lastData = null;
+            groups = [];
+            totalSignals = 0;
+            lastCanUse = false;
+            signalBox.className = 'empty';
+            signalBox.textContent = text('pair.learn_no_signal', 'No signal yet');
+            renderCounter();
+            renderGraph();
+            useBtn.disabled = true;
+            sendBtn.disabled = true;
+          }
+
+          function showLive() {
+            liveRow.style.display = 'block';
+            doneRow.style.display = 'none';
+          }
+
+          function showDone(message) {
+            liveRow.style.display = 'none';
+            doneRow.style.display = 'block';
+            doneText.textContent = message;
+          }
+
+          function beginListening() {
+            statusText.textContent = text('pair.learn_listening', 'Listening for infrared');
+            showLive();
+            request('start_learn', { families: selected.slice() }, function () {}, function (error) {
+              statusText.textContent = (error && error.message) || String(error);
+              showDone(text('pair.learn_unavailable', 'The Homey IR receiver is not available on this Homey.'));
+            });
+          }
+
+          function loadFilterAndListen() {
+            if (filterLoaded) {
+              beginListening();
+              return;
+            }
+            request('get_learn_filter', null, function (result) {
+              filterLoaded = true;
+              families = (result && result.available) || [];
+              selected = (result && result.families) || families.map(function (family) {
+                return family.id;
+              });
+              renderFilter();
+              beginListening();
+            }, function () {
+              filterLoaded = true;
+              families = [];
+              selected = [];
+              renderFilter();
+              beginListening();
+            });
+          }
+
+          function onShown() {
+            resetCapture();
+            loadFilterAndListen();
+          }
+
+          document.getElementById('learnAdvancedTitle').textContent = text('pair.learn_advanced_menu', 'Advanced');
+          document.getElementById('learnListenTitle').textContent = text('pair.listen_title', 'Listen to');
+          document.getElementById('learnSendTitle').textContent = text('pair.learn_send_title', 'Repeat and toggle');
+          document.getElementById('learnSendRepeatLabel').textContent = text('pair.learn_send_repeat_label', 'Repetitions, 1 to 255');
+          document.getElementById('learnSendToggleLabel').textContent = text('pair.learn_send_toggle_label', 'Toggle frames, 1 to 255');
+          document.getElementById('learnSendHint').textContent = text('pair.learn_send_hint', 'Used for the test transmission and for the stored command. The defaults are 5 repetitions and 1 toggle frame.');
+          document.getElementById('learnGraphTitle').textContent = text('pair.learn_advanced', 'Pulse graph and timing data');
+          document.getElementById('learnSignalLabel').textContent = text('pair.learn_received_label', 'Received signal');
+          document.getElementById('learnGraphEmpty').textContent = text('pair.learn_no_signal', 'No signal yet');
+          signalBox.textContent = text('pair.learn_no_signal', 'No signal yet');
+          statusText.textContent = text('pair.learn_listening', 'Listening for infrared');
+          useBtn.textContent = text('pair.learn_use', 'Use this signal');
+          sendBtn.textContent = text('pair.learn_send', 'Send command');
+          stopBtn.textContent = text('pair.learn_stop', 'Stop listening');
+          againBtn.textContent = text('pair.learn_again', 'Listen again');
+          backBtn.textContent = text('pair.learn_back', 'Back');
+
+          if (api.setTitle) {
+            api.setTitle(text('pair.learn_title', 'Record IR signal'));
+          }
+
+          advancedHead.onclick = function () {
+            var open = !isOpen(advancedCard);
+            setOpen(advancedCard, 'card', open);
+            if (open && graphDirty) {
+              renderGraph();
+            }
+          };
+
+          listenHead.onclick = function () {
+            setOpen(listenSection, 'sub', !isOpen(listenSection));
+          };
+
+          sendHead.onclick = function () {
+            setOpen(sendSection, 'sub', !isOpen(sendSection));
+          };
+
+          sendRepeatInput.onchange = saveSendPlan;
+          sendToggleInput.onchange = saveSendPlan;
+
+          request('get_send_defaults', null, function (result) {
+            applySendPlan(result && result.repetitions, result && result.toggleCount);
+          }, function () {
+            applySendPlan(5, 1);
+          });
+
+          api.on('learn_progress', function (data) {
+            lastData = data;
+            var localMatch = groups.length === 0 || sameSignal(groups[0], data);
+            var matchesReference = localMatch && data.matchesReference !== false;
+            countSignal(data);
+            var toggleVariant = matchesReference && data.toggleChanged === true;
+            var toggleReady = !data.toggleRequired || data.toggleComplete === true;
+            lastCanUse = matchesReference && toggleReady;
+            pulseFlash();
+            flashCards(matchesReference ? (toggleVariant ? 'toggle' : 'ok') : 'bad');
+            useBtn.disabled = !lastCanUse;
+            sendBtn.disabled = !lastCanUse;
+            if (matchesReference && data.toggleRequired && !data.toggleComplete) {
+              showToggleToast();
+            }
+            renderSignal(data);
+            renderCounter();
+            if (isOpen(advancedCard)) {
+              renderGraph();
+            } else {
+              graphDirty = true;
+            }
+            if (totalSignals === 1) {
+              statusText.textContent = text('pair.learn_captured', 'Signal captured. Press the same button again to verify it.');
+            } else if (!matchesReference) {
+              statusText.textContent = text('pair.learn_different', 'A different signal was captured. Press the original button again.');
+            } else if (toggleVariant) {
+              statusText.textContent = text('pair.learn_toggle_again', 'Same button pressed again, the toggle bit flipped and the code still matches.');
+            } else if (data.toggleRequired && !data.toggleComplete) {
+              statusText.textContent = text('pair.learn_toggle_waiting', 'The same toggle was received. Press the button again.');
+            } else {
+              statusText.textContent = text('pair.learn_same', 'The same signal was captured again.');
+            }
+            showLive();
+          });
+
+          api.on('learn_timeout', function () {
+            useBtn.disabled = true;
+            showDone(text('pair.learn_timeout', 'Listening timed out. Point the remote at Homey and try again.'));
+          });
+
+          useBtn.onclick = function () {
+            useBtn.disabled = true;
+            request('accept_learn', null, function (next) {
+              try {
+                api.showView(next || 'button');
+              } catch (error) {
+                api.alert(String(error));
+              }
+            }, function (error) {
+              useBtn.disabled = !lastCanUse;
+              api.alert((error && error.message) || String(error));
+            });
+          };
+
+          sendBtn.onclick = function () {
+            sendBtn.disabled = true;
+            request('send_learned', sendPlan(), function () {
+              sendBtn.disabled = !lastCanUse;
+              statusText.textContent = text('pair.learn_sent', 'The captured command was sent out of Homey.');
+            }, function (error) {
+              sendBtn.disabled = !lastCanUse;
+              api.alert((error && error.message) || String(error));
+            });
+          };
+
+          stopBtn.onclick = function () {
+            request('stop_learn', null, function () {
+              useBtn.disabled = lastData === null || !lastCanUse;
+              showDone(text('pair.learn_stopped', 'Listening stopped.'));
+            }, function (error) {
+              api.alert((error && error.message) || String(error));
+            });
+          };
+
+          againBtn.onclick = function () {
+            resetCapture();
+            beginListening();
+          };
+
+          backBtn.onclick = function () {
+            try {
+              api.showView('method');
+            } catch (error) {
+              api.alert(String(error));
+            }
+          };
+
+          onShown();
+
+          setInterval(function () {
+            var visible = view.getClientRects && view.getClientRects().length > 0;
+            if (visible && !wasVisible) {
+              onShown();
+            }
+            wasVisible = Boolean(visible);
+          }, 400);
+        }
+
+        function preventZoom() {
+          if (window.irNoZoomReady) {
+            return;
+          }
+          window.irNoZoomReady = true;
+          function block(event) {
+            if (event.preventDefault) {
+              event.preventDefault();
+            }
+          }
+          document.addEventListener('gesturestart', block, false);
+          document.addEventListener('gesturechange', block, false);
+          document.addEventListener('gestureend', block, false);
+          var options = false;
+          try {
+            var probe = Object.defineProperty({}, 'passive', {
+              get: function () {
+                options = { passive: false };
+                return false;
+              }
+            });
+            var noop = function () {};
+            window.addEventListener('irzoomprobe', noop, probe);
+            window.removeEventListener('irzoomprobe', noop, probe);
+          } catch (error) {
+            options = false;
+          }
+          document.addEventListener('touchmove', function (event) {
+            if (event.touches && event.touches.length > 1) {
+              block(event);
+            }
+          }, options);
+        }
+
+        function boot() {
+          if (typeof Homey !== 'undefined' && Homey) {
+            start(Homey);
+            return;
+          }
+          attempts += 1;
+          if (attempts < 100) {
+            setTimeout(boot, 50);
+          }
+        }
+
+        boot();
+      }());
+    </script>
+  </body>
+</html>

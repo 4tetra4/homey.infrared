@@ -1,6 +1,6 @@
 {
   "id": "com.zperx.infrared",
-  "version": "0.0.3",
+  "version": "0.0.5",
   "sdk": 3,
   "compatibility": ">=12.5.0",
   "brandColor": "#B4182D",

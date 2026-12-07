@@ -4,5 +4,11 @@
   },
   "0.0.2": {
     "en": "Updated Readme"
+  },
+  "0.0.3": {
+    "en": "Updated Readme"
+  },
+  "0.0.5": {
+    "en": "Replaced the app icon, as the App Store doesn't allow it to match the device icon."
   }
 }

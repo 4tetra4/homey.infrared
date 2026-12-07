@@ -1,7 +1,7 @@
 Infrared Is Not Dead. Your Homey Proves It. Get your IR to the next level.
 
 Infrared is the most widely used wireless protocol for home appliances on the planet, and probably the most overlooked one as well.
-This app brings back the feature I missed the most after it was removed: triggering flows with your IR remote.  Because it is so much easier than the alternatives. I turn on the TV, and Homey automatically switches the HiFi to the right input, dims the lights and closes the blinds. No reaching for the phone, no unlocking it, no finding the app or a widget, no starting a flow by hand, and no arguing with Siri, Alexa or any of the other ladies. I also programmed one of the spare buttons on my remote to trigger the full sleep flow. The best automation is the kind you trigger without even thinking about it.
+This app brings back the feature I missed the most after it was removed: triggering flows with your IR remote.  Because it is so much easier than the alternatives. I turn on the TV, and Homey automatically switches the HiFi to the right input, dims the lights and closes the blinds. No reaching for the phone, no unlocking it, no finding the app or a widget, no starting a flow by hand, and no arguing with Siri, Alexa or any of the other ladies. The best automation is the kind you trigger without even thinking about it.
 
 FEATURES
 •  Learn mode: point a remote at Homey, press a button, and the signal is captured and verified. Press the same button again to confirm. Finetune it.

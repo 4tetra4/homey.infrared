@@ -578,6 +578,7 @@ class IrSignalDriver extends Homey.Driver {
       capabilitiesOptions,
       store,
       settings: {
+        default_repetitions: store.defaultRepetitions,
         learn_sensitivity: this.homey.app.infrared.getLearnSensitivity(),
       },
     };
@@ -874,6 +875,9 @@ class IrSignalDriver extends Homey.Driver {
     });
 
     session.setHandler('watch', async () => {
+      if (!service.isReceiverReady()) {
+        throw new Error('The Homey IR receiver is not available on this Homey');
+      }
       if (!state.pending) {
         throw new Error('No IR signal is stored yet');
       }
@@ -977,25 +981,24 @@ class IrSignalDriver extends Homey.Driver {
         throw new Error('No IR command is stored yet');
       }
       const isMulti = state.scope === 'multi';
-      const store = {
-        version: 2,
-        buttons: state.buttons,
-        remoteIcon: state.remoteIcon,
-        onCommandId: state.onCommandId,
-        offCommandId: state.offCommandId,
-        isRemote: isMulti,
-      };
-      const storedIcon = state.remoteIcon
-        || (state.buttons[0] && state.buttons[0].icon)
+      const store = SignalModel.buildStore(
+        state.buttons,
+        state.remoteIcon,
+        state.onCommandId,
+        state.offCommandId,
+        isMulti
+      );
+      const storedIcon = store.remoteIcon
+        || (store.buttons[0] && store.buttons[0].icon)
         || (isMulti ? STANDARD_REMOTE_ICON : STANDARD_ICON);
-      const hasOnOff = Boolean(state.onCommandId || state.offCommandId);
+      const hasOnOff = Boolean(store.onCommandId || store.offCommandId);
       const capabilities = isMulti ? [] : ['button'];
       const capabilitiesOptions = {};
       if (isMulti && hasOnOff) {
         capabilities.push('onoff');
       }
       if (isMulti) {
-        state.buttons.forEach((button) => {
+        store.buttons.forEach((button) => {
           const capability = ButtonCapabilities.capabilityFor(button);
           if (!capability) {
             return;
@@ -1017,6 +1020,7 @@ class IrSignalDriver extends Homey.Driver {
           capabilitiesOptions,
           store,
           settings: {
+            default_repetitions: store.defaultRepetitions,
             learn_sensitivity: service.getLearnSensitivity(),
           },
         },
@@ -1106,20 +1110,22 @@ class IrSignalDriver extends Homey.Driver {
           created.push(this._deviceDescriptor(group));
           continue;
         }
+        const existingStore = existing.getStore();
         await existing.updateFromRepair({
           name: group.name,
+          defaultRepetitions: SignalModel.getDefaultRepetitions(existingStore),
           buttons: group.buttons.map((item) => ({
             id: SignalModel.createId(),
             name: item.name,
             pronto: item.record.pronto,
             icon: item.icon,
             clearIcon: !item.icon,
-            repetitions: item.record.repetitions,
+            repetitionsOverride: null,
             listen: true,
             toggleDescriptor: null,
           })),
           keepRemoteIcon: true,
-          hasOnOff: SignalModel.isMulti(existing.getStore()),
+          hasOnOff: SignalModel.isMulti(existingStore),
         });
         updated += 1;
       }

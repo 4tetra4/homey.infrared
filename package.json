@@ -1,6 +1,6 @@
 {
   "name": "com.zperx.infrared",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Get your Infrared to the next level",
   "main": "app.js",
   "engines": {

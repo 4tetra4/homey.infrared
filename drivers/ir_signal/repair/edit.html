@@ -118,12 +118,35 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 10px;
         padding: 12px 14px;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
       }
       #irEditView .cmdHead:active {
         background: #faf0f2;
+      }
+      #irEditView .cmdHeadRight {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      #irEditView .cmdHeadRight .chev {
+        margin-left: 0;
+      }
+      #irEditView .cmdBadge {
+        display: none;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #fdeef0;
+        color: #B4182D;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      #irEditView .cmdBadge.visible {
+        display: inline-block;
       }
       #irEditView .cmdName {
         min-width: 0;
@@ -133,6 +156,33 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+      #irEditView .repeatRow {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      #irEditView .repeatRow input[type='number'] {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      #irEditView button.repeatReset {
+        width: auto;
+        margin: 0;
+        padding: 10px 12px;
+        border: 1px solid #d8d8dc;
+        border-radius: 10px;
+        background: #f9f9fb;
+        color: #1c1c1e;
+        font-size: 13px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      #irEditView button.repeatReset:active {
+        background: #fdeef0;
+      }
+      #irEditView button.repeatReset.hidden {
+        display: none;
       }
       #irEditView .cmdBody {
         background: #fff;
@@ -712,15 +762,95 @@
             return '<svg class="wave" viewBox="0 0 ' + width + ' ' + height + '" xmlns="http://www.w3.org/2000/svg"><path d="' + path + '" fill="#B4182D"></path><line x1="' + left + '" y1="' + low + '" x2="' + (width - right) + '" y2="' + low + '" stroke="#d8d8dc"></line><text x="' + left + '" y="' + (height - 8) + '" font-size="11" fill="#6b6b70">0</text><text x="' + (width - right) + '" y="' + (height - 8) + '" font-size="11" fill="#6b6b70" text-anchor="end">' + (total / 1000).toFixed(1) + ' ms</text></svg>';
           }
 
-          function infoGrid(button) {
+          var DEFAULT_REPETITIONS = 10;
+
+          function parseOptionalRepeat(value) {
+            if (value === undefined || value === null) {
+              return null;
+            }
+            var raw = String(value).trim();
+            if (!raw) {
+              return null;
+            }
+            var number = parseInt(raw, 10);
+            if (isNaN(number)) {
+              return null;
+            }
+            if (number < 1) {
+              return 1;
+            }
+            if (number > 255) {
+              return 255;
+            }
+            return number;
+          }
+
+          function clampRepeat(value) {
+            var parsed = parseOptionalRepeat(value);
+            return parsed === null ? DEFAULT_REPETITIONS : parsed;
+          }
+
+          function formatRepeatInfo(isMulti, defaultVal, overrideVal) {
+            if (!isMulti) {
+              return String(defaultVal);
+            }
+            if (overrideVal !== null) {
+              return overrideVal + ' (' + text('repair.info_repetitions_override', 'override') + ')';
+            }
+            return defaultVal + ' (' + text('repair.info_repetitions_default', 'default') + ')';
+          }
+
+          function syncDeviceRepeatUi(card, isMulti) {
+            if (!card) {
+              return;
+            }
+            var dRepeatInput = card.querySelector('.dRepeat');
+            var defaultVal = clampRepeat(dRepeatInput ? dRepeatInput.value : DEFAULT_REPETITIONS);
+            var placeholderText = text('repair.button_repetitions_placeholder', 'Default') + ' (' + defaultVal + ')';
+            var bodies = card.querySelectorAll('[data-button-body]');
+            for (var i = 0; i < bodies.length; i += 1) {
+              var body = bodies[i];
+              var bRepeatInput = body.querySelector('.bRepeat');
+              var resetBtn = body.querySelector('.repeatReset');
+              var overrideVal = isMulti && bRepeatInput ? parseOptionalRepeat(bRepeatInput.value) : null;
+              if (bRepeatInput) {
+                bRepeatInput.placeholder = placeholderText;
+              }
+              if (resetBtn) {
+                resetBtn.className = overrideVal === null ? 'repeatReset hidden' : 'repeatReset';
+              }
+              var cmdCard = body.parentNode;
+              if (cmdCard && cmdCard.querySelector) {
+                var badge = cmdCard.querySelector('.cmdBadge');
+                if (badge) {
+                  badge.textContent = overrideVal === null ? '' : (overrideVal + 'x');
+                  badge.className = overrideVal === null ? 'cmdBadge' : 'cmdBadge visible';
+                }
+              }
+              var infoValue = body.querySelector('[data-info-repeat]');
+              if (infoValue) {
+                infoValue.textContent = formatRepeatInfo(isMulti, defaultVal, overrideVal);
+              }
+            }
+          }
+
+          function infoGrid(button, isMulti, defaultRepetitions) {
             var stats = timingStats(button.timings || []);
             var grid = el('div', 'infoGrid');
-            function cell(label, value) {
+            function cell(label, value, attr) {
               var item = el('div');
               var key = el('span');
               key.textContent = label + ': ';
               item.appendChild(key);
-              item.appendChild(document.createTextNode(value));
+              if (attr) {
+                var valueEl = el('strong');
+                valueEl.style.fontWeight = 'normal';
+                valueEl.setAttribute(attr, '1');
+                valueEl.textContent = value;
+                item.appendChild(valueEl);
+              } else {
+                item.appendChild(document.createTextNode(value));
+              }
               return item;
             }
             function toggleValue() {
@@ -730,11 +860,17 @@
               var primary = button.toggleDescriptor ? button.toggleDescriptor.primary : null;
               return primary === 0 || primary === 1 ? String(primary) : '-';
             }
+            var baseRepeat = clampRepeat(defaultRepetitions);
+            var overrideRepeat = isMulti ? parseOptionalRepeat(button.repetitionsOverride) : null;
             grid.appendChild(cell(text('repair.info_carrier', 'Carrier'), (button.carrier || 0) + ' Hz'));
             grid.appendChild(cell(text('repair.info_bits', 'Bits'), String((button.payload || '').length)));
             grid.appendChild(cell(text('repair.info_pulses', 'Pulses'), String(stats.pulses)));
             grid.appendChild(cell(text('repair.info_gaps', 'Gaps'), String(stats.gaps)));
-            grid.appendChild(cell(text('repair.info_repetitions', 'Repetitions'), String(button.repetitions === undefined ? 10 : button.repetitions)));
+            grid.appendChild(cell(
+              text('repair.info_repetitions', 'Repetitions'),
+              formatRepeatInfo(isMulti, baseRepeat, overrideRepeat),
+              'data-info-repeat'
+            ));
             grid.appendChild(cell(text('repair.info_toggle', 'Toggle'), toggleValue()));
             if (button.detail) {
               var detail = el('div', 'infoDetail');
@@ -784,7 +920,9 @@
             return wrap;
           }
 
-          function buttonFields(dev, button, plain, nameEl) {
+          function buttonFields(dev, button, plain, nameEl, devCard) {
+            var isMulti = !plain;
+            var defaultRepeat = clampRepeat(dev.defaultRepetitions);
             var body = el('div', 'cmdBody');
             body.setAttribute('data-button-body', button.id);
             if (plain) {
@@ -803,6 +941,40 @@
               body.appendChild(nameInput);
               body.appendChild(labelEl('repair.icon_label', 'Icon'));
               body.appendChild(iconPickButton(dev.id, 'button', button.id, button.icon || ''));
+
+              body.appendChild(labelEl('repair.button_repetitions_label', 'Repetition override, 1 to 255'));
+              var repeatRow = el('div', 'repeatRow');
+              var bRepeat = el('input', 'bRepeat');
+              bRepeat.type = 'number';
+              bRepeat.min = '1';
+              bRepeat.max = '255';
+              bRepeat.step = '1';
+              var initialOverride = parseOptionalRepeat(button.repetitionsOverride);
+              bRepeat.value = initialOverride === null ? '' : String(initialOverride);
+              bRepeat.placeholder = text('repair.button_repetitions_placeholder', 'Default') + ' (' + defaultRepeat + ')';
+              var resetBtn = el('button', initialOverride === null ? 'repeatReset hidden' : 'repeatReset');
+              resetBtn.type = 'button';
+              resetBtn.textContent = text('repair.button_repetitions_reset', 'Use default');
+              bRepeat.oninput = function () {
+                dirty = true;
+                syncDeviceRepeatUi(devCard, true);
+              };
+              bRepeat.onchange = function () {
+                var parsed = parseOptionalRepeat(bRepeat.value);
+                bRepeat.value = parsed === null ? '' : String(parsed);
+                syncDeviceRepeatUi(devCard, true);
+              };
+              resetBtn.onclick = function () {
+                bRepeat.value = '';
+                dirty = true;
+                syncDeviceRepeatUi(devCard, true);
+              };
+              repeatRow.appendChild(bRepeat);
+              repeatRow.appendChild(resetBtn);
+              body.appendChild(repeatRow);
+              var bRepeatHint = el('div', 'hint');
+              bRepeatHint.textContent = text('repair.button_repetitions_hint', 'Leave empty to use the remote default. Flow card repetitions still override this value.');
+              body.appendChild(bRepeatHint);
             }
 
             var field = el('div', 'field');
@@ -829,7 +1001,7 @@
             body.appendChild(wave);
 
             body.appendChild(labelEl('repair.info_section', 'Carrier frequency and other information'));
-            body.appendChild(infoGrid(button));
+            body.appendChild(infoGrid(button, isMulti, defaultRepeat));
 
             var send = el('button', 'sendBtn');
             send.type = 'button';
@@ -843,16 +1015,25 @@
             return body;
           }
 
-          function buttonCard(dev, button) {
+          function buttonCard(dev, button, devCard) {
             var card = el('div', 'cmd');
             card.setAttribute('data-button', button.id);
             var head = el('div', 'cmdHead');
             var nameEl = el('span', 'cmdName');
             nameEl.textContent = button.name || text('repair.command', 'Command');
             head.appendChild(nameEl);
-            head.appendChild(el('span', 'chev'));
+            var right = el('span', 'cmdHeadRight');
+            var badge = el('span', 'cmdBadge');
+            var initialOverride = parseOptionalRepeat(button.repetitionsOverride);
+            if (initialOverride !== null) {
+              badge.textContent = initialOverride + 'x';
+              badge.className = 'cmdBadge visible';
+            }
+            right.appendChild(badge);
+            right.appendChild(el('span', 'chev'));
+            head.appendChild(right);
             card.appendChild(head);
-            card.appendChild(buttonFields(dev, button, false, nameEl));
+            card.appendChild(buttonFields(dev, button, false, nameEl, devCard));
             if (openButtons[button.id]) {
               card.className = 'cmd open';
             }
@@ -893,6 +1074,28 @@
             };
             body.appendChild(nameInput);
 
+            body.appendChild(labelEl('repair.default_repetitions_label', 'Default repetitions, 1 to 255'));
+            var dRepeat = el('input', 'dRepeat');
+            dRepeat.type = 'number';
+            dRepeat.min = '1';
+            dRepeat.max = '255';
+            dRepeat.step = '1';
+            dRepeat.value = String(clampRepeat(dev.defaultRepetitions));
+            dRepeat.oninput = function () {
+              dirty = true;
+              syncDeviceRepeatUi(card, isMulti);
+            };
+            dRepeat.onchange = function () {
+              dRepeat.value = String(clampRepeat(dRepeat.value));
+              syncDeviceRepeatUi(card, isMulti);
+            };
+            body.appendChild(dRepeat);
+            var dRepeatHint = el('div', 'hint');
+            dRepeatHint.textContent = isMulti
+              ? text('repair.default_repetitions_hint_multi', 'Applies to every button without a per-button override. Stays synced with Advanced Settings. Flow card repetitions override this value.')
+              : text('repair.default_repetitions_hint_single', 'Number of IR bursts sent when triggered. Stays synced with Advanced Settings. Flow card repetitions override this value.');
+            body.appendChild(dRepeatHint);
+
             if (isMulti) {
               var row = el('div', 'row2');
               row.appendChild(selectField(text('repair.onoff_on', 'Turn on'), 'dOn', dev.buttons || [], dev.onCommandId));
@@ -900,13 +1103,13 @@
               body.appendChild(row);
               var list = el('div', 'cmdList');
               (dev.buttons || []).forEach(function (button) {
-                list.appendChild(buttonCard(dev, button));
+                list.appendChild(buttonCard(dev, button, card));
               });
               body.appendChild(list);
             } else {
               var single = (dev.buttons || [])[0];
               if (single) {
-                body.appendChild(buttonFields(dev, single, true, null));
+                body.appendChild(buttonFields(dev, single, true, null, card));
               }
             }
 
@@ -974,9 +1177,12 @@
             }
             var isMulti = Boolean(dev.isMulti);
             var name = card.querySelector('.dName').value;
+            var dRepeatInput = card.querySelector('.dRepeat');
+            var defaultRepetitions = clampRepeat(dRepeatInput ? dRepeatInput.value : dev.defaultRepetitions);
             var payload = {
               id: deviceId,
               name: name,
+              defaultRepetitions: defaultRepetitions,
               keepRemoteIcon: true,
               buttons: []
             };
@@ -993,10 +1199,12 @@
                 return item.id === buttonId;
               })[0] || {};
               var pronto = body.querySelector('.bPronto').value;
+              var bRepeatInput = body.querySelector('.bRepeat');
               var item = {
                 id: buttonId,
                 name: isMulti ? body.querySelector('.bName').value : name,
                 pronto: pronto,
+                repetitionsOverride: isMulti && bRepeatInput ? parseOptionalRepeat(bRepeatInput.value) : null,
                 toggleDescriptor: original.pronto === pronto ? (original.toggleDescriptor || null) : null
               };
               applyIconChoice(item, iconChoices[groupKey(deviceId, 'button', buttonId)]);
@@ -1048,9 +1256,30 @@
             });
           }
 
+          function effectiveTestRepeat(deviceId, buttonId) {
+            var card = devicesEl.querySelector('[data-device="' + deviceId + '"]');
+            var dev = deviceById(deviceId);
+            if (!card || !dev) {
+              return DEFAULT_REPETITIONS;
+            }
+            var dRepeatInput = card.querySelector('.dRepeat');
+            var defaultVal = clampRepeat(dRepeatInput ? dRepeatInput.value : dev.defaultRepetitions);
+            if (!dev.isMulti) {
+              return defaultVal;
+            }
+            var body = card.querySelector('[data-button-body="' + buttonId + '"]');
+            var bRepeatInput = body ? body.querySelector('.bRepeat') : null;
+            var overrideVal = bRepeatInput ? parseOptionalRepeat(bRepeatInput.value) : null;
+            return overrideVal !== null ? overrideVal : defaultVal;
+          }
+
           function sendTest(deviceId, buttonId, button) {
             buttonState(button, 'busy', text('repair.sending', 'Sending'));
-            request('send_test', { deviceId: deviceId, buttonId: buttonId }, function () {
+            request('send_test', {
+              deviceId: deviceId,
+              buttonId: buttonId,
+              repetitions: effectiveTestRepeat(deviceId, buttonId)
+            }, function () {
               buttonState(button, 'ok', text('repair.sent', 'Test transmission sent.'));
               revertButtonSoon(button);
             }, function (error) {

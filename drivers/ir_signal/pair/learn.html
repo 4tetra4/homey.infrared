@@ -552,7 +552,7 @@
           }
 
           function applySendPlan(repetitions, toggleCount) {
-            var repeatValue = clampCount(repetitions === undefined || repetitions === null ? 5 : repetitions);
+            var repeatValue = clampCount(repetitions === undefined || repetitions === null ? 10 : repetitions);
             var toggleValue = clampCount(toggleCount === undefined || toggleCount === null ? 1 : toggleCount);
             sendRepeatInput.value = String(repeatValue);
             sendToggleInput.value = String(toggleValue);
@@ -928,7 +928,7 @@
           request('get_send_defaults', null, function (result) {
             applySendPlan(result && result.repetitions, result && result.toggleCount);
           }, function () {
-            applySendPlan(5, 1);
+            applySendPlan(10, 1);
           });
 
           api.on('learn_progress', function (data) {

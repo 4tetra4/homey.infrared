@@ -10,5 +10,8 @@
   },
   "0.0.5": {
     "en": "Replaced the app icon, as the App Store doesn't allow it to match the device icon."
+  },
+  "0.0.6": {
+    "en": "Bridge support | Additional burst/repetition settings"
   }
 }

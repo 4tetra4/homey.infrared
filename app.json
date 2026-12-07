@@ -1,6 +1,6 @@
 {
   "id": "com.zperx.infrared",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "sdk": 3,
   "compatibility": ">=12.5.0",
   "brandColor": "#B4182D",
@@ -1615,7 +1615,7 @@
           "en": "Send [[code_type]] code [[code]] with [[repeat]] repetitions"
         },
         "hint": {
-          "en": "Sends any supported infrared code. Repetitions default to 10 and use a permitted range of 1 to 255. For alternating RC5 or RC6 toggle frames, use the RC5 or RC6 action card."
+          "en": "Sends any supported infrared code. Repetitions default to 5 and use a permitted range of 1 to 255. For alternating RC5 or RC6 toggle frames, use the RC5 or RC6 action card."
         },
         "args": [
           {
@@ -1735,7 +1735,7 @@
           "en": "Send [[command]] with [[repeat]] repetitions"
         },
         "hint": {
-          "en": "Sends a stored command. Repetitions default to 10 and use a permitted range of 1 to 255. For alternating RC5 or RC6 toggle frames, use the stored RC5 or RC6 action card."
+          "en": "Sends a stored command. Leave repetitions empty to use the button override or device default (10 by default). Setting a value from 1 to 255 overrides both for this flow. For alternating RC5 or RC6 toggle frames, use the stored RC5 or RC6 action card."
         },
         "args": [
           {
@@ -1761,7 +1761,7 @@
               "en": "Repetitions, 1 to 255"
             },
             "placeholder": {
-              "en": "10, default"
+              "en": "Device default"
             },
             "min": 1,
             "max": 255,
@@ -1778,7 +1778,7 @@
           "en": "Send [[command]] with [[repeat]] repetitions for [[toggle]] toggle frames"
         },
         "hint": {
-          "en": "Only lists stored RC5 or RC6 commands with a recognised toggle bit. Repetitions default to 10 for each frame. Toggle count defaults to 1. A toggle count of 4 sends toggle 0, toggle 1, toggle 0 and toggle 1."
+          "en": "Only lists stored RC5 or RC6 commands with a recognised toggle bit. Leave repetitions empty to use the button override or device default (10 by default) for each frame. Setting a value from 1 to 255 overrides both for this flow. Toggle count defaults to 1. A toggle count of 4 sends toggle 0, toggle 1, toggle 0 and toggle 1."
         },
         "args": [
           {
@@ -1804,7 +1804,7 @@
               "en": "Repetitions, 1 to 255"
             },
             "placeholder": {
-              "en": "10, default"
+              "en": "Device default"
             },
             "min": 1,
             "max": 255,
@@ -1839,11 +1839,36 @@
         "button",
         "onoff"
       ],
+      "connectivity": [
+        "infrared"
+      ],
+      "infrared": {
+        "satelliteMode": true
+      },
       "images": {
         "small": "/drivers/ir_signal/assets/images/small.png",
         "large": "/drivers/ir_signal/assets/images/large.png"
       },
       "settings": [
+        {
+          "id": "default_repetitions",
+          "type": "number",
+          "label": {
+            "en": "Default repetition / burst count"
+          },
+          "hint": {
+            "en": "Default number of IR bursts sent per command. For remotes with multiple buttons, this applies to every button without an individual override set in the maintenance menu. Flow card repetition values override this setting. The default is 10."
+          },
+          "value": 5,
+          "min": 1,
+          "max": 255,
+          "step": 1,
+          "attr": {
+            "min": 1,
+            "max": 255,
+            "step": 1
+          }
+        },
         {
           "id": "learn_sensitivity",
           "type": "number",

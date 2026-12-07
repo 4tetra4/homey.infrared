@@ -53,7 +53,25 @@ class IrSignalDevice extends Homey.Device {
         }
       });
     }
+    await this._migrateRepetitions();
     await this._syncLearnSensitivity();
+  }
+
+  async _migrateRepetitions() {
+    const rawStore = this.getStore() || {};
+    const normalized = SignalModel.normalizeStore(rawStore);
+    if (rawStore.defaultRepetitions === undefined || rawStore.defaultRepetitions === null) {
+      if (rawStore.version !== 2) {
+        await this.setStoreValue('version', normalized.version);
+        await this.setStoreValue('remoteIcon', normalized.remoteIcon);
+        await this.setStoreValue('onCommandId', normalized.onCommandId);
+        await this.setStoreValue('offCommandId', normalized.offCommandId);
+        await this.setStoreValue('isRemote', normalized.isRemote);
+      }
+      await this.setStoreValue('defaultRepetitions', normalized.defaultRepetitions);
+      await this.setStoreValue('buttons', normalized.buttons);
+    }
+    await this._syncDefaultRepetitions(normalized.defaultRepetitions);
   }
 
   async _migrateCommandIcons() {
@@ -243,23 +261,27 @@ class IrSignalDevice extends Homey.Device {
   }
 
   exportSignal() {
-    const store = this.getStore();
-    const buttons = SignalModel.getButtons(store);
+    const store = SignalModel.normalizeStore(this.getStore());
+    const buttons = store.buttons;
     const settings = this.getSettings();
     const onOff = SignalModel.getOnOff(store);
     return {
       name: this.getName(),
-      isMulti: SignalModel.isMulti(store),
+      isMulti: store.isRemote,
       remoteIcon: SignalModel.getDeviceIcon(store) || '',
+      defaultRepetitions: store.defaultRepetitions,
       onCommandId: onOff.onCommandId,
       offCommandId: onOff.offCommandId,
-      buttons: buttons.map((button) => this._buttonSummary(button)),
+      buttons: buttons.map((button) => this._buttonSummary(button, store.defaultRepetitions)),
       listen: settings.listen !== false,
     };
   }
 
-  _buttonSummary(button) {
+  _buttonSummary(button, defaultRepetitions) {
     const record = button.signals[0];
+    const baseRepeat = SignalModel.clampRepeat(defaultRepetitions);
+    const repetitionsOverride = record ? SignalModel.parseOptionalRepeat(record.repetitionsOverride) : null;
+    const repetitions = repetitionsOverride !== null ? repetitionsOverride : baseRepeat;
     return {
       id: button.id,
       name: button.name,
@@ -273,7 +295,8 @@ class IrSignalDevice extends Homey.Device {
       timings: record && Array.isArray(record.timings) ? record.timings.slice() : [],
       toggleable: Boolean(record && SignalModel.isToggleRecord(record)),
       toggleDescriptor: record ? (record.toggleDescriptor || null) : null,
-      repetitions: record ? record.repetitions : 10,
+      repetitions,
+      repetitionsOverride,
       rxSupported: record ? Boolean(record.rxSupported) : false,
       listen: record ? record.rxEnabled !== false : true,
     };
@@ -281,14 +304,17 @@ class IrSignalDevice extends Homey.Device {
 
   async sendStored(options) {
     const opts = options || {};
-    const button = SignalModel.getButton(this.getStore(), opts.buttonId);
+    const store = SignalModel.normalizeStore(this.getStore());
+    const button = SignalModel.getButton(store, opts.buttonId);
     if (!button || !button.signals[0]) {
       throw new Error('No IR command is stored');
     }
     const record = button.signals[0];
+    const repetitions = SignalModel.resolveButtonRepetitions(store, button, opts.repetitions);
     return this.homey.app.infrared.transmit(record, {
-      repetitions: opts.repetitions,
+      repetitions,
       toggleCount: opts.toggleCount,
+      device: this,
     });
   }
 
@@ -330,6 +356,13 @@ class IrSignalDevice extends Homey.Device {
   }
 
   async updateFromRepair(data) {
+    const currentStore = SignalModel.normalizeStore(this.getStore());
+    const isMulti = currentStore.isRemote;
+    const defaultRepetitions = SignalModel.clampRepeat(
+      data.defaultRepetitions === undefined || data.defaultRepetitions === null || data.defaultRepetitions === ''
+        ? currentStore.defaultRepetitions
+        : data.defaultRepetitions
+    );
     const list = Array.isArray(data.buttons) ? data.buttons : [];
     const buttons = [];
     for (let i = 0; i < list.length; i += 1) {
@@ -341,12 +374,18 @@ class IrSignalDevice extends Homey.Device {
         throw new Error('The Pronto Hex code is invalid for ' + (item.name || 'a command'));
       }
       const previous = this._storedRecord(item.id);
+      let repetitionsOverride = null;
+      if (isMulti) {
+        if (Object.prototype.hasOwnProperty.call(item, 'repetitionsOverride')) {
+          repetitionsOverride = SignalModel.parseOptionalRepeat(item.repetitionsOverride);
+        } else if (previous) {
+          repetitionsOverride = SignalModel.parseOptionalRepeat(previous.repetitionsOverride);
+        }
+      }
+      const repetitions = repetitionsOverride !== null ? repetitionsOverride : defaultRepetitions;
       const base = {
-        repetitions: SignalModel.clampRepeat(
-          item.repetitions === undefined
-            ? (previous ? previous.repetitions : undefined)
-            : item.repetitions
-        ),
+        repetitions,
+        repetitionsOverride,
         rxEnabled: item.listen === undefined
           ? (!previous || previous.rxEnabled !== false)
           : item.listen !== false,
@@ -370,9 +409,9 @@ class IrSignalDevice extends Homey.Device {
     } else if (data.remoteIcon) {
       remoteIcon = String(data.remoteIcon);
     } else if (data.keepRemoteIcon !== false) {
-      remoteIcon = SignalModel.getDeviceIcon(this.getStore());
+      remoteIcon = SignalModel.getDeviceIcon(currentStore);
     }
-    const onOff = SignalModel.getOnOff(this.getStore());
+    const onOff = SignalModel.getOnOff(currentStore);
     const buttonIds = buttons.map((button) => button.id);
     const requestedOnCommandId = data.hasOnOff
       ? (data.onCommandId || null)
@@ -387,7 +426,8 @@ class IrSignalDevice extends Homey.Device {
       remoteIcon,
       onCommandId,
       offCommandId,
-      SignalModel.isMulti(this.getStore())
+      isMulti,
+      defaultRepetitions
     );
     await this.setStoreValue('version', store.version);
     await this.setStoreValue('buttons', store.buttons);
@@ -395,6 +435,7 @@ class IrSignalDevice extends Homey.Device {
     await this.setStoreValue('onCommandId', store.onCommandId);
     await this.setStoreValue('offCommandId', store.offCommandId);
     await this.setStoreValue('isRemote', store.isRemote);
+    await this.setStoreValue('defaultRepetitions', store.defaultRepetitions);
     const deviceName = (data.name && String(data.name).trim()) || this.getName();
     if (deviceName !== this.getName()) {
       await this._applyName(deviceName);
@@ -402,6 +443,7 @@ class IrSignalDevice extends Homey.Device {
     await this._applyIcon(store);
     await this.syncOnOffCapability(store);
     await this.syncButtonCapabilities();
+    await this._syncDefaultRepetitions(store.defaultRepetitions);
     await this._syncLearnSensitivity();
     return this.exportSignal();
   }
@@ -438,6 +480,18 @@ class IrSignalDevice extends Homey.Device {
     }
   }
 
+  async _syncDefaultRepetitions(value) {
+    const clean = SignalModel.clampRepeat(value);
+    if (this.getSettings().default_repetitions === clean) {
+      return;
+    }
+    try {
+      await this.setSettings({ default_repetitions: clean });
+    } catch (error) {
+      this.log('The default repetition count could not be written to the device settings');
+    }
+  }
+
   async applyLearnSensitivity(value) {
     if (this.getSettings().learn_sensitivity === value) {
       return;
@@ -458,24 +512,38 @@ class IrSignalDevice extends Homey.Device {
   }
 
   async onSettings({ newSettings, changedKeys }) {
-    if (changedKeys.indexOf('learn_sensitivity') === -1) {
-      return;
-    }
-    const service = this.homey.app && this.homey.app.infrared;
-    if (!service || typeof service.setLearnSensitivity !== 'function') {
-      return;
-    }
-    const value = service.setLearnSensitivity(newSettings.learn_sensitivity);
-    if (this.getSettings().learn_sensitivity !== value) {
-      await this.setSettings({ learn_sensitivity: value });
-    }
-    try {
-      const driver = this.homey.drivers.getDriver('ir_signal');
-      if (driver && typeof driver.syncLearnSensitivity === 'function') {
-        await driver.syncLearnSensitivity();
+    const keys = Array.isArray(changedKeys) ? changedKeys : [];
+    if (keys.indexOf('default_repetitions') !== -1) {
+      const value = SignalModel.clampRepeat(newSettings.default_repetitions);
+      const updated = SignalModel.setDefaultRepetitions(this.getStore(), value);
+      await this.setStoreValue('version', updated.version);
+      await this.setStoreValue('defaultRepetitions', updated.defaultRepetitions);
+      await this.setStoreValue('buttons', updated.buttons);
+      if (newSettings.default_repetitions !== value) {
+        const schedule = typeof this.homey.setTimeout === 'function'
+          ? this.homey.setTimeout.bind(this.homey)
+          : setTimeout;
+        schedule(() => {
+          this._syncDefaultRepetitions(value).catch((error) => this.error(error));
+        }, 0);
       }
-    } catch (error) {
-      this.error(error);
+    }
+    if (keys.indexOf('learn_sensitivity') !== -1) {
+      const service = this.homey.app && this.homey.app.infrared;
+      if (service && typeof service.setLearnSensitivity === 'function') {
+        const value = service.setLearnSensitivity(newSettings.learn_sensitivity);
+        if (this.getSettings().learn_sensitivity !== value) {
+          await this.setSettings({ learn_sensitivity: value });
+        }
+        try {
+          const driver = this.homey.drivers.getDriver('ir_signal');
+          if (driver && typeof driver.syncLearnSensitivity === 'function') {
+            await driver.syncLearnSensitivity();
+          }
+        } catch (error) {
+          this.error(error);
+        }
+      }
     }
   }
 
